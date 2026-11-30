@@ -67,6 +67,40 @@ window.__symReady = (async () => {
     wx.putImageData(o, w0, 0);
     for (let x = w0; x < w1; x++) known[x] = 1;
   }
+  // FLUX Fill on a free Hugging Face Space (ZeroGPU). Much better at drawing the rest of a cut-off wing or arm.
+  const FLUX_SPACE = "multimodalart/flux-fill-outpaint";
+  const FLUX_PROMPT = "seamless continuation of the same background and the same drawing style, empty background, no new characters, no text";
+  let gradioP = null;
+  window.__fluxExtend = async (img, aspect, token, say = () => {}) => {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih || !aspect || Math.abs((iw / ih) / aspect - 1) < .01) return null;
+    const wide = aspect > iw / ih, r16 = v => Math.max(720, Math.min(1536, Math.round(v / 16) * 16));
+    const W = aspect >= 1 ? r16(784 * aspect) : 752, H = aspect >= 1 ? 784 : r16(752 / aspect);
+    say("Painting the edges with FLUX on Hugging Face (about 20 seconds)…");
+    gradioP = gradioP || import("https://cdn.jsdelivr.net/npm/@gradio/client@2.7.2/dist/index.min.js");
+    const { Client, handle_file } = await gradioP;
+    const c0 = document.createElement("canvas"); c0.width = iw; c0.height = ih; c0.getContext("2d").drawImage(img, 0, 0);
+    const blob = await new Promise(r => c0.toBlob(r, "image/png"));
+    const client = await Client.connect(FLUX_SPACE, { token });
+    const res = await client.predict("/inpaint", [handle_file(blob), W, H, 5, 28, "Full", 50, FLUX_PROMPT, "Middle", wide, wide, !wide, !wide]);
+    const o = res && res.data && res.data[0], url = o && (o.url || o.path);
+    if (!url) throw new Error("no image came back");
+    const fb = await (await fetch(url)).blob();
+    const gen = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("couldn't read the result")); im.src = URL.createObjectURL(fb); });
+    // Final image at the art's own resolution: FLUX's edges, the original art pasted back sharp with a soft seam.
+    const Wt = wide ? Math.round(ih * aspect) : iw, Ht = wide ? ih : Math.round(iw / aspect);
+    const out = document.createElement("canvas"); out.width = Wt; out.height = Ht;
+    const ox = out.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(gen, 0, 0, Wt, Ht);
+    const f = document.createElement("canvas"); f.width = iw; f.height = ih;
+    const fx = f.getContext("2d"); fx.drawImage(img, 0, 0);
+    const len = wide ? iw : ih, fe = Math.max(4, Math.round(len * .012));
+    const gr = wide ? fx.createLinearGradient(0, 0, iw, 0) : fx.createLinearGradient(0, 0, 0, ih);
+    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(fe / len, "#000"); gr.addColorStop(1 - fe / len, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    fx.globalCompositeOperation = "destination-in"; fx.fillStyle = gr; fx.fillRect(0, 0, iw, ih);
+    ox.drawImage(f, Math.floor((Wt - iw) / 2), Math.floor((Ht - ih) / 2));
+    const ob = await new Promise(r => out.toBlob(r, "image/png"));
+    return await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("couldn't build the image")); im.src = URL.createObjectURL(ob); });
+  };
   window.__lamaExtend = async (img, aspect, say = () => {}) => {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     if (!iw || !ih || !aspect || Math.abs((iw / ih) / aspect - 1) < .01) return null;
@@ -538,6 +572,17 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
       <div class="field">
         <label>When the art is a different shape than the box</label>
         <span class="seg" role="group" aria-label="Art fit" style="align-self:flex-start"><button type="button" id="swFitCrop" aria-pressed="true">Crop it</button><button type="button" id="swFitExt" aria-pressed="false">Extend it with AI</button></span>
+        <div id="swFillRow" hidden style="margin-top:8px">
+          <label for="swFillAmt" style="display:flex;justify-content:space-between">How much new art to paint <span id="swFillVal">100%</span></label>
+          <input type="range" id="swFillAmt" min="0" max="100" step="5" value="100" style="width:100%">
+          <p class="swap-note">If the painted edges look off, turn this down. The rest gets cropped like normal.</p>
+          <details style="margin-top:8px">
+            <summary>Better AI: FLUX (free with a Hugging Face account)</summary>
+            <p class="swap-note">FLUX draws much better edges, like the rest of a cut-off wing or arm. It runs on Hugging Face's free GPUs, about 20 seconds each. A free account gets roughly eight runs a day. When they run out, the in-browser AI takes over. Make a free token at huggingface.co, Settings, Access Tokens ("Read"), and paste it here. It's saved only in this browser.</p>
+            <div style="display:flex;gap:8px"><input type="password" id="swHfTok" placeholder="hf_..." autocomplete="off" style="flex:1;min-width:0"><button type="button" class="small" id="swHfSave">Save</button></div>
+            <p class="swap-note" id="swHfState"></p>
+          </details>
+        </div>
         <p class="swap-note">Extend paints new art past the edges so nothing gets cut off, like square Yu-Gi-Oh! art in a wide Magic art box. The AI runs in your browser. The first time, it downloads a 208 MB model, then it's saved for next time.</p>
       </div>
       <div class="field">
@@ -1453,9 +1498,9 @@ bOpts(); showMode(); route();
       }
     } else { ctx.fillStyle = el("swFill").value; ctx.fillRect(R.x, R.y, R.w, R.h); }
     if (S.art){
-      const aw = S.art.naturalWidth, ah = S.art.naturalHeight;
+      const c = artCrop(), aw = c[2], ah = c[3];
       const sc = Math.max(R.w / aw, R.h / ah) * S.zoom, dw = aw * sc, dh = ah * sc;
-      ctx.drawImage(S.art, R.x + (R.w - dw) / 2 + S.ox * R.w, R.y + (R.h - dh) / 2 + S.oy * R.h, dw, dh);
+      ctx.drawImage(S.art, c[0], c[1], aw, ah, R.x + (R.w - dw) / 2 + S.ox * R.w, R.y + (R.h - dh) / 2 + S.oy * R.h, dw, dh);
     }
     ctx.restore();
     if (S.token && S.keep && S.frame !== "full") S.keep.forEach(k => {
@@ -1867,10 +1912,27 @@ bOpts(); showMode(); route();
     drawPreview(); if (S.card) showCard();
   }
   // ---- Extend the art with AI instead of cropping it
-  S.fit = "crop"; S.artBase = null; S.extFor = ""; S.artYgo = "";
+  function artCrop(){
+    const W = S.art.naturalWidth, H = S.art.naturalHeight;
+    if (S.art === S.artBase || !S.artBase || S.fillAmt >= 1) return [0, 0, W, H];
+    const b = S.artBase.naturalWidth / S.artBase.naturalHeight, A = W / H, t = Math.max(0, S.fillAmt), a = b + t * (A - b);
+    if (A > b){ const cw = Math.round(H * a); return [Math.round((W - cw) / 2), 0, cw, H]; }
+    const ch = Math.round(W / a); return [0, Math.round((H - ch) / 2), W, ch];
+  }
+  S.fit = "crop"; S.artBase = null; S.extFor = ""; S.artYgo = ""; S.fillAmt = 1;
   try { if (localStorage.getItem("swFit") === "extend") S.fit = "extend"; } catch {}
   const saveFit = () => { try { localStorage.setItem("swFit", S.fit); } catch {} };
   let extJob = 0, extTimer = 0, extIdx = null;
+  function hfToken(){ try { return localStorage.getItem("hfToken") || ""; } catch { return ""; } }
+  el("swHfSave").addEventListener("click", () => {
+    const v = el("swHfTok").value.trim();
+    try { if (v) localStorage.setItem("hfToken", v); else localStorage.removeItem("hfToken"); } catch {}
+    el("swHfTok").value = ""; showTok();
+    status(v ? "Token saved in this browser. New extensions will use FLUX first." : "Token removed. Extensions will use the in-browser AI.");
+    if (v && S.fit === "extend"){ S.extFor = ""; applyFit(); }
+  });
+  function showTok(){ el("swHfState").textContent = hfToken() ? "A token is saved in this browser." : "No token saved yet."; }
+  showTok();
   function boxAspect(){ return S.card ? (S.rect.w * S.card.naturalWidth) / (S.rect.h * S.card.naturalHeight) : 0; }
   function extKey(){ return S.artName + "|" + boxAspect().toFixed(3); }
   function scheduleFit(){ clearTimeout(extTimer); extTimer = setTimeout(applyFit, 450); }
@@ -1890,18 +1952,29 @@ bOpts(); showMode(); route();
     const key = extKey(); if (S.extFor === key) return;
     const job = ++extJob; S.extFor = key; const a = boxAspect();
     try {
-      let im = await precomputed(a);
-      if (!im) im = await window.__lamaExtend(S.artBase, a, t => { if (job === extJob) status(t); });
+      const say = t => { if (job === extJob) status(t); };
+      let im = await precomputed(a), note = "";
+      const tok = hfToken();
+      if (!im && tok){
+        try { im = await window.__fluxExtend(S.artBase, a, tok, say); if (im) note = " (FLUX)"; }
+        catch (e){
+          const m = String(e && e.message || e);
+          note = /exceeded|quota/i.test(m) ? " Today's free FLUX runs are used up, so the in-browser AI did this one." : " FLUX couldn't run (" + m.slice(0, 80) + "), so the in-browser AI did this one.";
+        }
+        if (job !== extJob) return;
+      }
+      if (!im) im = await window.__lamaExtend(S.artBase, a, say);
       if (job !== extJob) return;
       S.art = im || S.artBase; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview();
-      status(im ? "Art extended to fill the box. Drag or resize it if you like, then Save PNG." : "The art already fits the box.");
+      status(im ? "Art extended to fill the box" + (note.startsWith(" (") ? note + "." : "." + note) + " Drag or resize it if you like, then Save PNG." : "The art already fits the box.");
     } catch (e){
       if (job !== extJob) return;
       S.extFor = ""; S.fit = "crop"; setFitButtons();
       status("Couldn't extend the art in this browser (" + (e && e.message || e) + "). It's cropped to fit instead.");
     }
   }
-  function setFitButtons(){ el("swFitCrop").setAttribute("aria-pressed", S.fit === "crop"); el("swFitExt").setAttribute("aria-pressed", S.fit === "extend"); }
+  function setFitButtons(){ el("swFitCrop").setAttribute("aria-pressed", S.fit === "crop"); el("swFitExt").setAttribute("aria-pressed", S.fit === "extend"); el("swFillRow").hidden = S.fit !== "extend"; }
+  el("swFillAmt").addEventListener("input", e => { S.fillAmt = +e.target.value / 100; el("swFillVal").textContent = e.target.value + "%"; drawPreview(); });
   setFitButtons();
   el("swFitCrop").addEventListener("click", () => { S.fit = "crop"; saveFit(); extJob++; setFitButtons(); applyFit(); });
   el("swFitExt").addEventListener("click", () => {
