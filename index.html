@@ -7,6 +7,114 @@ window.__symReady = (async () => {
   }));
 })();
 </script>
+<script>
+// AI art extension for the Art swap tab. LaMa (Apache-2.0, big-lama exported to ONNX) runs in the browser
+// with onnxruntime-web: WebGPU when the browser has it, otherwise WebAssembly. The model is fetched once
+// from Hugging Face and kept in the Cache API. window.__lamaExtend(img, boxAspect, say) resolves to an
+// Image with the box's aspect ratio (original art untouched in the middle), or null if it already fits.
+(() => {
+  const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+  const MODEL = "https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx";
+  const SIZE = 512, STEP = 200, SEAM = 3;
+  let sessP = null;
+  const loadScript = src => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error("couldn't load the AI runtime")); document.head.appendChild(s); });
+  async function model(say){
+    let cache = null;
+    try { cache = await caches.open("lama-onnx-v1"); const hit = await cache.match(MODEL); if (hit){ say("Loading the AI model…"); return new Uint8Array(await hit.arrayBuffer()); } } catch {}
+    say("Downloading the AI model (one time, 208 MB)…");
+    const r = await fetch(MODEL);
+    if (!r.ok) throw new Error("model download failed, " + r.status);
+    const total = +r.headers.get("content-length") || 208044816, rd = r.body.getReader(), parts = [];
+    let got = 0, last = 0;
+    for (;;){
+      const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); got += value.length;
+      const pct = Math.floor(100 * got / total); if (pct !== last){ last = pct; say("Downloading the AI model (one time): " + pct + "% of 208 MB"); }
+    }
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts){ buf.set(p, o); o += p.length; }
+    try { if (cache) await cache.put(MODEL, new Response(buf, { headers: { "Content-Type": "application/octet-stream" } })); } catch {}
+    return buf;
+  }
+  function session(say){
+    if (!sessP) sessP = (async () => {
+      if (!window.ort) await loadScript(ORT + "ort.webgpu.min.js");
+      ort.env.wasm.wasmPaths = ORT;
+      ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+      const buf = await model(say);
+      say("Starting the AI model…");
+      let err;
+      for (const ep of (navigator.gpu ? ["webgpu", "wasm"] : ["wasm"])){
+        try { const s = await ort.InferenceSession.create(buf, { executionProviders: [ep] }); s.ep = ep; return s; } catch (e){ err = e; }
+      }
+      throw err || new Error("no AI backend");
+    })().catch(e => { sessP = null; throw e; });
+    return sessP;
+  }
+  // Paint the unknown columns [w0, w1) of the work canvas using a 512x512 tile that starts at t0.
+  async function tile(sess, wx, known, t0, w0, w1){
+    const d = wx.getImageData(t0, 0, SIZE, SIZE).data, N = SIZE * SIZE;
+    const im = new Float32Array(3 * N), mk = new Float32Array(N);
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++){
+      const i = y * SIZE + x, k = i * 4;
+      if (known[t0 + x]){ im[i] = d[k] / 255; im[N + i] = d[k + 1] / 255; im[2 * N + i] = d[k + 2] / 255; } else mk[i] = 1;
+    }
+    const res = await sess.run({ image: new ort.Tensor("float32", im, [1, 3, SIZE, SIZE]), mask: new ort.Tensor("float32", mk, [1, 1, SIZE, SIZE]) });
+    const out = res[sess.outputNames[0]].data, w = w1 - w0, o = wx.createImageData(w, SIZE);
+    for (let y = 0; y < SIZE; y++) for (let x = w0; x < w1; x++){
+      const i = y * SIZE + (x - t0), k = (y * w + (x - w0)) * 4;
+      o.data[k] = out[i]; o.data[k + 1] = out[N + i]; o.data[k + 2] = out[2 * N + i]; o.data[k + 3] = 255;
+    }
+    wx.putImageData(o, w0, 0);
+    for (let x = w0; x < w1; x++) known[x] = 1;
+  }
+  window.__lamaExtend = async (img, aspect, say = () => {}) => {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih || !aspect || Math.abs((iw / ih) / aspect - 1) < .01) return null;
+    const tall = aspect < iw / ih;               // box is taller than the art: extend top and bottom
+    const src = document.createElement("canvas"), sx = src.getContext("2d");
+    if (tall){ src.width = ih; src.height = iw; sx.translate(ih, 0); sx.rotate(Math.PI / 2); } else { src.width = iw; src.height = ih; }
+    sx.drawImage(img, 0, 0);
+    const a = tall ? 1 / aspect : aspect, H = src.height, Wt = Math.round(H * a), padL = Math.floor((Wt - src.width) / 2);
+    const s = SIZE / H, W = Math.max(SIZE, Math.round(Wt * s));
+    const work = document.createElement("canvas"); work.width = W; work.height = SIZE;
+    const wx = work.getContext("2d", { willReadFrequently: true });
+    const kL = Math.round(padL * s), kR = Math.min(W, Math.round((padL + src.width) * s));
+    wx.drawImage(src, kL, 0, kR - kL, SIZE);
+    const known = new Uint8Array(W); for (let x = kL + SEAM; x < kR - SEAM; x++) known[x] = 1;
+    const sess = await session(say);
+    let L = kL + SEAM, R = kR - SEAM, done = 0;
+    const steps = Math.ceil(L / STEP) + Math.ceil((W - R) / STEP);
+    const tick = () => say("Painting the extended art" + (sess.ep === "wasm" ? " (this can take a minute)" : "") + "… " + Math.round(100 * done / steps) + "%");
+    tick();
+    if (L <= STEP && W - R <= STEP && W > SIZE){
+      // Both gaps are narrow: paint them in one pass by putting the left and right edges side by side in a single tile.
+      const half = SIZE / 2, cmb = document.createElement("canvas"); cmb.width = SIZE; cmb.height = SIZE;
+      const cx = cmb.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(work, 0, 0, half, SIZE, 0, 0, half, SIZE); cx.drawImage(work, W - half, 0, half, SIZE, half, 0, half, SIZE);
+      const kn = new Uint8Array(SIZE); for (let x = 0; x < half; x++){ kn[x] = known[x]; kn[half + x] = known[W - half + x]; }
+      await tile(sess, cx, kn, 0, 0, SIZE);
+      wx.drawImage(cmb, 0, 0, L, SIZE, 0, 0, L, SIZE);
+      const rw = W - R; wx.drawImage(cmb, SIZE - rw, 0, rw, SIZE, R, 0, rw, SIZE);
+      L = 0; R = W; done = steps; tick();
+    }
+    while (L > 0){ const x0 = Math.max(0, L - STEP); await tile(sess, wx, known, Math.min(x0, W - SIZE), x0, L); L = x0; done++; tick(); }
+    while (R < W){ const x1 = Math.min(W, R + STEP); await tile(sess, wx, known, Math.max(0, x1 - SIZE), R, x1); R = x1; done++; tick(); }
+    // Full-size result: the painted sides scaled up, the original art pasted back sharp with a soft seam.
+    const out = document.createElement("canvas"); out.width = Wt; out.height = H;
+    const ox = out.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(work, 0, 0, W, SIZE, 0, 0, Wt, H);
+    const f = document.createElement("canvas"); f.width = src.width; f.height = H;
+    const fx = f.getContext("2d"); fx.drawImage(src, 0, 0);
+    const fe = Math.max(4, Math.round(src.width * .012)), gr = fx.createLinearGradient(0, 0, src.width, 0);
+    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(fe / src.width, "#000"); gr.addColorStop(1 - fe / src.width, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    fx.globalCompositeOperation = "destination-in"; fx.fillStyle = gr; fx.fillRect(0, 0, src.width, H);
+    ox.drawImage(f, padL, 0);
+    let fin = out;
+    if (tall){ fin = document.createElement("canvas"); fin.width = H; fin.height = Wt; const c = fin.getContext("2d"); c.translate(0, Wt); c.rotate(-Math.PI / 2); c.drawImage(out, 0, 0); }
+    const blob = await new Promise(r => fin.toBlob(r, "image/png"));
+    return await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("couldn't build the image")); im.src = URL.createObjectURL(blob); });
+  };
+})();
+</script>
 <title>Proxy Print Sheet</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Crimson+Pro:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Cinzel:wght@400;700&family=Alegreya:wght@700&display=swap">
@@ -426,6 +534,11 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
         <label for="swZoom">Size</label>
         <div class="swap-row"><input type="range" id="swZoom" min="0.2" max="4" step="0.01" value="1"><button type="button" class="small" id="swCenter">Reset</button></div>
         <p class="swap-note">Drag the art on the card to move it. Scroll or pinch to resize.</p>
+      </div>
+      <div class="field">
+        <label>When the art is a different shape than the box</label>
+        <span class="seg" role="group" aria-label="Art fit" style="align-self:flex-start"><button type="button" id="swFitCrop" aria-pressed="true">Crop it</button><button type="button" id="swFitExt" aria-pressed="false">Extend it with AI</button></span>
+        <p class="swap-note">Extend paints new art past the edges so nothing gets cut off, like square Yu-Gi-Oh! art in a wide Magic art box. The AI runs in your browser. The first time, it downloads a 208 MB model, then it's saved for next time.</p>
       </div>
       <div class="field">
         <label for="swFill">Art box background</label>
@@ -1544,6 +1657,7 @@ bOpts(); showMode(); route();
     if (!S.card){ blank(); return; }
     if (cv.width !== S.card.naturalWidth || cv.height !== S.card.naturalHeight){ cv.width = S.card.naturalWidth; cv.height = S.card.naturalHeight; }
     compose(g, cv.width, cv.height, true);
+    if (S.fit === "extend" && S.artBase && S.extFor !== extKey()) scheduleFit();
     el("swAdd").disabled = el("swSave").disabled = !S.card;
     el("swName").textContent = S.cardName + (S.artName ? " · art: " + S.artName : "");
   }
@@ -1748,9 +1862,54 @@ bOpts(); showMode(); route();
     try { S.art = await loadImage(src, cors); }
     catch { status("Couldn't load that art" + (cors && !proxied ? " here. Open the site at proxy-print-sheet.vercel.app to pull Yu-Gi-Oh! art." : ".")); return; }
     S.artName = name; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1;
+    S.artBase = S.art; S.extFor = ""; const ym = String(src).match(/(?:id=|cards_cropped\/)(\d+)/); S.artYgo = ym ? ym[1] : "";
     status(S.card ? "Art added. Drag to move it, resize with the slider, then Save PNG." : "Art ready. Now pick the Magic card to put it on.");
     drawPreview(); if (S.card) showCard();
   }
+  // ---- Extend the art with AI instead of cropping it
+  S.fit = "crop"; S.artBase = null; S.extFor = ""; S.artYgo = "";
+  try { if (localStorage.getItem("swFit") === "extend") S.fit = "extend"; } catch {}
+  const saveFit = () => { try { localStorage.setItem("swFit", S.fit); } catch {} };
+  let extJob = 0, extTimer = 0, extIdx = null;
+  function boxAspect(){ return S.card ? (S.rect.w * S.card.naturalWidth) / (S.rect.h * S.card.naturalHeight) : 0; }
+  function extKey(){ return S.artName + "|" + boxAspect().toFixed(3); }
+  function scheduleFit(){ clearTimeout(extTimer); extTimer = setTimeout(applyFit, 450); }
+  async function precomputed(a){
+    if (!S.artYgo) return null;
+    if (!extIdx){ try { extIdx = await fetch("commissions/ext/index.json").then(r => r.ok ? r.json() : {}); } catch { extIdx = {}; } }
+    const e = extIdx[S.artYgo];
+    if (!e || Math.abs(e.aspect / a - 1) > .02) return null;
+    try { return await loadImage("commissions/ext/" + S.artYgo + ".jpg", false); } catch { return null; }
+  }
+  async function applyFit(){
+    if (!S.artBase) return;
+    if (S.fit !== "extend" || !S.card){
+      if (S.art !== S.artBase){ S.art = S.artBase; S.extFor = ""; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview(); }
+      return;
+    }
+    const key = extKey(); if (S.extFor === key) return;
+    const job = ++extJob; S.extFor = key; const a = boxAspect();
+    try {
+      let im = await precomputed(a);
+      if (!im) im = await window.__lamaExtend(S.artBase, a, t => { if (job === extJob) status(t); });
+      if (job !== extJob) return;
+      S.art = im || S.artBase; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview();
+      status(im ? "Art extended to fill the box. Drag or resize it if you like, then Save PNG." : "The art already fits the box.");
+    } catch (e){
+      if (job !== extJob) return;
+      S.extFor = ""; S.fit = "crop"; setFitButtons();
+      status("Couldn't extend the art in this browser (" + (e && e.message || e) + "). It's cropped to fit instead.");
+    }
+  }
+  function setFitButtons(){ el("swFitCrop").setAttribute("aria-pressed", S.fit === "crop"); el("swFitExt").setAttribute("aria-pressed", S.fit === "extend"); }
+  setFitButtons();
+  el("swFitCrop").addEventListener("click", () => { S.fit = "crop"; saveFit(); extJob++; setFitButtons(); applyFit(); });
+  el("swFitExt").addEventListener("click", () => {
+    S.fit = "extend"; saveFit(); setFitButtons();
+    if (!S.artBase){ status("Pick the art first, then it'll be extended to fit."); return; }
+    if (!S.card){ status("Pick the Magic card, then the art will be extended to fit its art box."); return; }
+    applyFit();
+  });
   el("swArtFile").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (f) useArt(await readFile(f), f.name.replace(/\.[^.]+$/, "")); });
   const drop = el("swSrcFile");
   ["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
