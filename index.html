@@ -573,6 +573,9 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
         <label>When the art is a different shape than the box</label>
         <span class="seg" role="group" aria-label="Art fit" style="align-self:flex-start"><button type="button" id="swFitCrop" aria-pressed="true">Crop it</button><button type="button" id="swFitExt" aria-pressed="false">Extend it with AI</button></span>
         <div id="swFillRow" hidden style="margin-top:8px">
+          <label>Which AI</label>
+          <span class="seg" role="group" aria-label="Which AI" style="align-self:flex-start;flex-wrap:wrap"><button type="button" id="swEng-auto" aria-pressed="true" title="Saved version if there is one, then FLUX, then the in-browser AI">Best available</button><button type="button" id="swEng-saved" aria-pressed="false">Saved</button><button type="button" id="swEng-flux" aria-pressed="false">FLUX</button><button type="button" id="swEng-lama" aria-pressed="false" title="Runs in this browser, no limit, lower quality">In-browser</button></span>
+          <p class="swap-note">Each one you try is kept, so you can flip between them and keep the one you like.</p>
           <label for="swFillAmt" style="display:flex;justify-content:space-between">How much new art to paint <span id="swFillVal">100%</span></label>
           <input type="range" id="swFillAmt" min="0" max="100" step="5" value="100" style="width:100%">
           <p class="swap-note">If the painted edges look off, turn this down. The rest gets cropped like normal.</p>
@@ -1702,7 +1705,7 @@ bOpts(); showMode(); route();
     if (!S.card){ blank(); return; }
     if (cv.width !== S.card.naturalWidth || cv.height !== S.card.naturalHeight){ cv.width = S.card.naturalWidth; cv.height = S.card.naturalHeight; }
     compose(g, cv.width, cv.height, true);
-    if (S.fit === "extend" && S.artBase && S.extFor !== extKey()) scheduleFit();
+    if (S.fit === "extend" && S.artBase && S.extFor !== extKey() + "|" + S.engine) scheduleFit();
     el("swAdd").disabled = el("swSave").disabled = !S.card;
     el("swName").textContent = S.cardName + (S.artName ? " · art: " + S.artName : "");
   }
@@ -1943,35 +1946,67 @@ bOpts(); showMode(); route();
     if (!e || Math.abs(e.aspect / a - 1) > .02) return null;
     try { return await loadImage("commissions/ext/" + S.artYgo + ".jpg", false); } catch { return null; }
   }
+  // Which AI made the extended art: "auto" (saved, then FLUX, then in-browser), or one picked by hand.
+  S.engine = "auto"; const extCache = {};
+  try { const e = localStorage.getItem("swEngine"); if (e) S.engine = e; } catch {}
+  async function runEngine(eng, a, say){
+    const ck = S.artName + "|" + a.toFixed(3) + "|" + eng;
+    if (extCache[ck]) return extCache[ck];
+    let im = null;
+    if (eng === "saved") im = await precomputed(a);
+    else if (eng === "flux"){ const tok = hfToken(); if (!tok) throw new Error("no Hugging Face token saved yet, open Better AI below"); im = await window.__fluxExtend(S.artBase, a, tok, say); }
+    else if (eng === "lama") im = await window.__lamaExtend(S.artBase, a, say);
+    if (im) extCache[ck] = im;
+    return im;
+  }
+  const ENG_NAME = { saved: "the saved version", flux: "FLUX", lama: "the in-browser AI" };
   async function applyFit(){
     if (!S.artBase) return;
     if (S.fit !== "extend" || !S.card){
       if (S.art !== S.artBase){ S.art = S.artBase; S.extFor = ""; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview(); }
       return;
     }
-    const key = extKey(); if (S.extFor === key) return;
+    const key = extKey() + "|" + S.engine; if (S.extFor === key) return;
     const job = ++extJob; S.extFor = key; const a = boxAspect();
-    try {
-      const say = t => { if (job === extJob) status(t); };
-      let im = await precomputed(a), note = "";
-      const tok = hfToken();
-      if (!im && tok){
-        try { im = await window.__fluxExtend(S.artBase, a, tok, say); if (im) note = " (FLUX)"; }
-        catch (e){
-          const m = String(e && e.message || e);
-          note = /exceeded|quota/i.test(m) ? " Today's free FLUX runs are used up, so the in-browser AI did this one." : " FLUX couldn't run (" + m.slice(0, 80) + "), so the in-browser AI did this one.";
-        }
-        if (job !== extJob) return;
+    const say = t => { if (job === extJob) status(t); };
+    updateEngineButtons(a);
+    let im = null, used = "", note = "";
+    const order = S.engine === "auto" ? ["saved", "flux", "lama"] : [S.engine];
+    for (const eng of order){
+      if (eng === "flux" && S.engine === "auto" && !hfToken()) continue;
+      try { im = await runEngine(eng, a, say); if (im){ used = eng; break; } }
+      catch (e){
+        const m = String(e && e.message || e);
+        note = eng === "flux" && /exceeded|quota/i.test(m) ? "Today's free FLUX runs are used up." : "Couldn't use " + ENG_NAME[eng] + " (" + m.slice(0, 90) + ").";
+        if (S.engine !== "auto") break;
       }
-      if (!im) im = await window.__lamaExtend(S.artBase, a, say);
       if (job !== extJob) return;
-      S.art = im || S.artBase; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview();
-      status(im ? "Art extended to fill the box" + (note.startsWith(" (") ? note + "." : "." + note) + " Drag or resize it if you like, then Save PNG." : "The art already fits the box.");
-    } catch (e){
-      if (job !== extJob) return;
-      S.extFor = ""; S.fit = "crop"; setFitButtons();
-      status("Couldn't extend the art in this browser (" + (e && e.message || e) + "). It's cropped to fit instead.");
     }
+    if (job !== extJob) return;
+    if (!im){
+      if (S.engine !== "auto"){ status(note + " Pick another AI above, or Crop it."); return; }
+      if (Math.abs((S.artBase.naturalWidth / S.artBase.naturalHeight) / a - 1) < .01){ status("The art already fits the box."); return; }
+      S.extFor = ""; S.fit = "crop"; setFitButtons(); status(note + " It's cropped to fit instead."); applyFit(); return;
+    }
+    S.art = im; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview();
+    status("Extended with " + ENG_NAME[used] + "." + (note ? " " + note : "") + " Try another AI above to compare, or drag and resize it, then Save PNG.");
+    updateEngineButtons(a);
+  }
+  async function updateEngineButtons(a){
+    for (const eng of ["auto", "saved", "flux", "lama"]){
+      const b = el("swEng-" + eng); if (!b) continue;
+      b.setAttribute("aria-pressed", S.engine === eng);
+    }
+    const sb = el("swEng-saved"); let has = false;
+    try { has = !!(await precomputed(a)); } catch {}
+    sb.disabled = !has; sb.title = has ? "A version made ahead of time for this commission card" : "Only the commission cards have saved versions";
+    const fb = el("swEng-flux"); fb.title = hfToken() ? "FLUX on Hugging Face, best quality, about 8 free runs a day" : "Save a Hugging Face token under Better AI first";
+  }
+  for (const eng of ["auto", "saved", "flux", "lama"]){
+    el("swEng-" + eng).addEventListener("click", () => {
+      S.engine = eng; try { localStorage.setItem("swEngine", eng); } catch {}
+      if (S.fit === "extend" && S.artBase && S.card) applyFit(); else updateEngineButtons(boxAspect());
+    });
   }
   function setFitButtons(){ el("swFitCrop").setAttribute("aria-pressed", S.fit === "crop"); el("swFitExt").setAttribute("aria-pressed", S.fit === "extend"); el("swFillRow").hidden = S.fit !== "extend"; }
   el("swFillAmt").addEventListener("input", e => { S.fillAmt = +e.target.value / 100; el("swFillVal").textContent = e.target.value + "%"; drawPreview(); });
