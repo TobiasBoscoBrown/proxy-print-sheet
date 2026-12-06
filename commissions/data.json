@@ -486,9 +486,9 @@
   {
    "card": "Exotic Orchard",
    "img": "https://cards.scryfall.io/normal/front/c/c/cc14b1ee-5def-42df-8ef6-0d91dba39e3a.jpg?1789599911",
-   "as": "Umi",
-   "why": "Umi is the sea field. Exotic Orchard taps for whatever your opponents can make.",
-   "ygo": 22702055
+   "as": "Ancient Forest",
+   "why": "Ancient Forest is a field spell of old, overgrown trees. Exotic Orchard is a grove that grows whatever your opponents can make.",
+   "ygo": 87624166
   },
   {
    "card": "Canopy Vista",
