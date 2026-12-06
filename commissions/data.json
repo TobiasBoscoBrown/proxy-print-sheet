@@ -736,6 +736,328 @@
    "as": "Gold Experience Requiem",
    "why": "Returns everything to zero. Hides your creature, then can wipe the board.",
    "art": "commissions/alex/30.jpg"
+  },
+  {
+   "card": "Plargg and Nassari",
+   "img": "https://cards.scryfall.io/normal/front/e/6/e66ee7c6-23bc-4fef-a566-35aee2064bd9.jpg?1783903772",
+   "as": "Oingo Boingo Brothers",
+   "why": "The brothers always work as a pair. Each upkeep everyone flips cards, and you cast two of them for free.",
+   "art": "commissions/alex/31.jpg"
+  },
+  {
+   "card": "Indulgent Tormentor",
+   "img": "https://cards.scryfall.io/normal/front/f/f/ff621292-fd89-401b-8306-02cd22b3bb60.jpg?1783918709",
+   "as": "Daniel J. D'Arby",
+   "why": "D'Arby makes every opponent gamble. Each upkeep they pay with a creature or three life, or you draw.",
+   "art": "commissions/alex/32.jpg"
+  },
+  {
+   "card": "Solemn Simulacrum",
+   "img": "https://cards.scryfall.io/normal/front/2/9/29fae212-b757-4e5f-ad9b-06cd09782f9f.jpg?1783903737",
+   "as": "Avdol",
+   "why": "Avdol went down and came back. He grabs a land when he shows up and draws you a card when he falls.",
+   "art": "commissions/alex/33.jpg"
+  },
+  {
+   "card": "Dragonmaster Outcast",
+   "img": "https://cards.scryfall.io/normal/front/e/e/ee9e2f35-6e1d-4ccc-9cb9-20955d5178c5.jpg?1789753080",
+   "as": "Diego & Scary Monsters (SBR)",
+   "why": "Scary Monsters turns Diego into a dinosaur. With six lands, a 5/5 shows up every upkeep.",
+   "art": "commissions/alex/34.jpg"
+  },
+  {
+   "card": "Skyline Despot",
+   "img": "https://cards.scryfall.io/normal/front/5/d/5dde8c11-96fe-4cd0-b28f-f11ee16a9e5c.jpg?1789753098",
+   "as": "Dio atop his castle",
+   "why": "Dio rules from the top of his castle. Hold the crown and a 5/5 flier joins you every upkeep.",
+   "art": "commissions/alex/35.jpg"
+  },
+  {
+   "card": "Nightscape Familiar",
+   "img": "https://cards.scryfall.io/normal/front/4/c/4cf1918f-ad58-4f62-bd8c-649919de0e75.jpg?1783918474",
+   "as": "Iggy",
+   "why": "Iggy's small, but he makes your blue and red spells cheaper and pulls through fight after fight.",
+   "art": "commissions/alex/36.jpg"
+  },
+  {
+   "card": "Braids, Conjurer Adept",
+   "img": "https://cards.scryfall.io/normal/front/3/c/3c5db271-9b38-44ad-943f-785c8f4d04a0.jpg?1783915565",
+   "as": "High Priestess (Midler)",
+   "why": "Midler's stand can become any object. Each upkeep, an artifact, creature or land drops in from your hand.",
+   "art": "commissions/alex/37.jpg"
+  },
+  {
+   "card": "Rilsa Rael, Kingpin",
+   "img": "https://cards.scryfall.io/normal/front/c/9/c909c8d2-72c3-40b5-a74c-e78b0e8fceda.jpg?1783922573",
+   "as": "Funny Valentine (SBR)",
+   "why": "Valentine runs the whole race from the top. Take the initiative, and every attacker gets deathtouch.",
+   "art": "commissions/alex/38.jpg"
+  },
+  {
+   "card": "Laughing Jasper Flint",
+   "img": "https://cards.scryfall.io/normal/front/a/f/af0b3a41-ba99-41e8-bcfb-5796500c17c7.jpg?1783911791",
+   "as": "Mountain Tim (SBR)",
+   "why": "Mountain Tim is the cowboy of the race. Each upkeep you rustle cards off an opponent's library and cast them.",
+   "art": "commissions/alex/39.jpg"
+  },
+  {
+   "card": "Caves of Chaos Adventurer",
+   "img": "https://cards.scryfall.io/normal/front/0/9/09abb6df-2aa1-4999-b550-db2892faa8c7.jpg?1783922743",
+   "as": "Johnny & Gyro ride out (SBR)",
+   "why": "Johnny and Gyro set off into the unknown. Take the initiative and play the top card whenever it attacks.",
+   "art": "commissions/alex/40.jpg"
+  },
+  {
+   "card": "Chaos Warp",
+   "img": "https://cards.scryfall.io/normal/front/7/b/7bd1cdd2-9f55-49ee-9787-131f353e3ad0.jpg?1789753074",
+   "as": "Death 13's dream world",
+   "why": "Death 13 drags a permanent into the dream. It shuffles away, and who knows what comes out instead.",
+   "art": "commissions/alex/41.jpg"
+  },
+  {
+   "card": "Go for the Throat",
+   "img": "https://cards.scryfall.io/normal/front/2/3/239015f1-02ba-49d0-b11e-1d9729e9d57e.jpg?1789752946",
+   "as": "Pork Pie Hat Kid's Wired (SBR)",
+   "why": "Wired hooks its target and reels it in. Destroy any creature that isn't an artifact.",
+   "art": "commissions/alex/42.jpg"
+  },
+  {
+   "card": "Terminate",
+   "img": "https://cards.scryfall.io/normal/front/2/1/21f579c9-4b74-4461-8812-dcfd68fd2b97.jpg?1783904534",
+   "as": "Tusk Act 4 (SBR)",
+   "why": "Tusk Act 4's infinite rotation can't be stopped. Destroy a creature, no regenerating.",
+   "art": "commissions/alex/43.jpg"
+  },
+  {
+   "card": "Negate",
+   "img": "https://cards.scryfall.io/normal/front/4/0/40b33b38-8591-4e0c-8f3a-0249da977821.jpg?1789752913",
+   "as": "Silver Chariot cuts the flames",
+   "why": "Silver Chariot slices the flames apart. Counter a noncreature spell.",
+   "art": "commissions/alex/44.jpg"
+  },
+  {
+   "card": "Inspiring Refrain",
+   "img": "https://cards.scryfall.io/normal/front/a/6/a66076f9-c1b0-4718-8609-3e2efe6114ab.jpg?1783927604",
+   "as": "\"Yare yare daze\"",
+   "why": "Jotaro's sigh before he gets to work. Draw two now, then two more three turns later.",
+   "art": "commissions/alex/45.jpg"
+  },
+  {
+   "card": "Rousing Refrain",
+   "img": "https://cards.scryfall.io/normal/front/2/b/2b3ec666-0e57-4c42-872c-51799e0b5c68.jpg?1783903772",
+   "as": "\"ORA ORA ORA!\"",
+   "why": "The rush comes back later. Add red mana for each card in an opponent's hand, then do it again in three turns.",
+   "art": "commissions/alex/46.jpg"
+  },
+  {
+   "card": "Super Intelligence",
+   "img": "https://cards.scryfall.io/normal/front/f/2/f26613a1-b4ad-4c7f-8dd9-8f82de995f0c.jpg?1783902951",
+   "as": "Kakyoin solves The World",
+   "why": "Kakyoin figured out The World's secret. Enchanted creature draws a card every upkeep.",
+   "art": "commissions/alex/47.jpg"
+  },
+  {
+   "card": "Extravagant Replication",
+   "img": "https://cards.scryfall.io/normal/front/6/a/6a41dfae-bc7e-4105-8f7e-fd0109197ad8.jpg?1783909081",
+   "as": "D4C's other Valentines (SBR)",
+   "why": "D4C pulls copies of Valentine from other worlds. Copy one of your permanents every upkeep.",
+   "art": "commissions/alex/48.jpg"
+  },
+  {
+   "card": "Arcane Signet",
+   "img": "https://cards.scryfall.io/normal/front/c/6/c6b6117c-faab-4bbb-b851-07bd8061ef03.jpg?1789644435",
+   "as": "The Stand Arrow",
+   "why": "The Arrow awakens a Stand in the color you need. Mana of any color your commander uses.",
+   "art": "commissions/alex/49.jpg"
+  },
+  {
+   "card": "Mind Stone",
+   "img": "https://cards.scryfall.io/normal/front/6/2/62901ae9-98dd-466b-8358-f5abd765b3c0.jpg?1789753333",
+   "as": "A Saint's Corpse part (SBR)",
+   "why": "A piece of the Saint's Corpse. Mana now, and break it for a card later.",
+   "art": "commissions/alex/50.jpg"
+  },
+  {
+   "card": "Commander's Sphere",
+   "img": "https://cards.scryfall.io/normal/front/a/2/a2f126c3-ef62-421b-8d3e-2ae2f2d4f000.jpg?1789753314",
+   "as": "Gyro's Steel Ball (SBR)",
+   "why": "Gyro's Steel Ball spins out any color you need. Toss it later to draw.",
+   "art": "commissions/alex/51.jpg"
+  },
+  {
+   "card": "Dimir Signet",
+   "img": "https://cards.scryfall.io/normal/front/0/8/0862060d-3198-4eeb-af8c-efeb27f42a99.jpg?1789599833",
+   "as": "D'Arby's poker chips",
+   "why": "D'Arby's chips are blue and black. Pay one and cash in for two.",
+   "art": "commissions/alex/52.jpg"
+  },
+  {
+   "card": "Sol Talisman",
+   "img": "https://cards.scryfall.io/normal/front/a/5/a51fb64d-cc0c-400d-971f-78c28d42043b.jpg?1783926801",
+   "as": "Lisa Lisa's Super Aja",
+   "why": "The Super Aja focuses sunlight. Suspend it for one, and three turns later it taps for two.",
+   "art": "commissions/alex/53.jpg"
+  },
+  {
+   "card": "Talisman of Creativity",
+   "img": "https://cards.scryfall.io/normal/front/d/4/d4ba86c8-8052-4c9e-a0d0-ac6ad0b2679c.jpg?1789599844",
+   "as": "Joseph's Polaroid",
+   "why": "Joseph's spirit photography. Tap for blue or red, but it costs him a little.",
+   "art": "commissions/alex/54.jpg"
+  },
+  {
+   "card": "Talisman of Dominance",
+   "img": "https://cards.scryfall.io/normal/front/7/8/78d5366f-eb6d-4ec1-880b-111872863766.jpg?1789599840",
+   "as": "Mariah's outlet",
+   "why": "Mariah's Bastet waits in an outlet. Tap for blue or black, and touching it hurts.",
+   "art": "commissions/alex/55.jpg"
+  },
+  {
+   "card": "Talisman of Indulgence",
+   "img": "https://cards.scryfall.io/normal/front/3/6/36bd614f-ab3b-4ad1-ab5c-a7ca0a641f32.jpg?1789599847",
+   "as": "Polnareff's earrings",
+   "why": "Polnareff's heart earrings. Tap for black or red at the cost of one life.",
+   "art": "commissions/alex/56.jpg"
+  },
+  {
+   "card": "Replicating Ring",
+   "img": "https://cards.scryfall.io/normal/front/f/1/f1e6e3a2-5145-4898-990e-150e090f5206.jpg?1783917110",
+   "as": "Yellow Temperance",
+   "why": "Yellow Temperance eats and grows. Eight upkeeps later the ring splits into eight more rings.",
+   "art": "commissions/alex/57.jpg"
+  },
+  {
+   "card": "Ring of Valkas",
+   "img": "https://cards.scryfall.io/normal/front/c/b/cb3c0bc4-6f89-48e2-b525-5efcb091bc5e.jpg?1783928688",
+   "as": "Esidisi's poison wedding ring",
+   "why": "Esidisi's ring is a ticking clock. A red creature gets haste and grows every upkeep.",
+   "art": "commissions/alex/58.jpg"
+  },
+  {
+   "card": "Ring of Evos Isle",
+   "img": "https://cards.scryfall.io/normal/front/a/7/a7c740a8-1bbc-4ec8-a72c-01aee9e48f3d.jpg?1783940459",
+   "as": "The Wedding Rings of Death",
+   "why": "Both poison rings glowing inside Joseph. A blue creature grows every upkeep and can dodge targeting.",
+   "art": "commissions/alex/59.jpg"
+  },
+  {
+   "card": "Ring of Xathrid",
+   "img": "https://cards.scryfall.io/normal/front/4/7/47e2aa59-63dc-4e28-8cdc-2ca868ff8f59.jpg?1783940458",
+   "as": "Wamuu's poison wedding ring",
+   "why": "Wamuu's ring waits to break open. A black creature grows every upkeep and can regenerate.",
+   "art": "commissions/alex/60.jpg"
+  },
+  {
+   "card": "Darksteel Reactor",
+   "img": "https://cards.scryfall.io/normal/front/a/0/a07dd78e-8348-41ad-b6dd-f8a709e051fe.jpg?1783906023",
+   "as": "The Golden Spin (SBR)",
+   "why": "The Golden Spin is endless energy. It can't be destroyed, and 20 charge counters wins the game.",
+   "art": "commissions/alex/61.jpg"
+  },
+  {
+   "card": "Aether Tunnel",
+   "img": "https://cards.scryfall.io/normal/front/5/d/5d6178ed-6353-4733-81e1-7b3dc592c3bd.jpg?1783934592",
+   "as": "Tusk's infinite rotation (SBR)",
+   "why": "Tusk's infinite rotation goes through everything. Enchanted creature can't be blocked.",
+   "art": "commissions/alex/62.jpg"
+  },
+  {
+   "card": "Thopter Spy Network",
+   "img": "https://cards.scryfall.io/normal/front/8/6/8628d622-d682-4264-87d7-ad8434bb4328.jpg?1789752922",
+   "as": "Hierophant Green's barrier",
+   "why": "Hierophant Green's barrier watches every direction. A flying thopter each upkeep, and cards when artifacts connect.",
+   "art": "commissions/alex/63.jpg"
+  },
+  {
+   "card": "Palace Siege",
+   "img": "https://cards.scryfall.io/normal/front/d/a/da855bb6-adc2-484c-a084-83aff2b267f1.jpg?1794586176",
+   "as": "Storming DIO's mansion",
+   "why": "The Crusaders storm DIO's mansion. Drain two from each opponent every upkeep, or bring creatures back.",
+   "art": "commissions/alex/64.jpg"
+  },
+  {
+   "card": "Command Tower",
+   "img": "https://cards.scryfall.io/normal/front/1/a/1ac6cb62-45da-4e9a-84c6-09e6eacf0664.jpg?1789644465",
+   "as": "Philadelphia (SBR)",
+   "why": "Philadelphia, where the race and the President's plans meet. Mana in all your colors.",
+   "art": "commissions/alex/65.jpg"
+  },
+  {
+   "card": "Exotic Orchard",
+   "img": "https://cards.scryfall.io/normal/front/c/c/cc14b1ee-5def-42df-8ef6-0d91dba39e3a.jpg?1789599911",
+   "as": "Kakyoin's cherry",
+   "why": "Kakyoin's cherry. Tap for any color an opponent's lands make.",
+   "art": "commissions/alex/66.jpg"
+  },
+  {
+   "card": "Crumbling Necropolis",
+   "img": "https://cards.scryfall.io/normal/front/d/3/d3600e12-5633-42fd-b1cc-e90790a16b20.jpg?1783913831",
+   "as": "Ancient Egyptian tomb",
+   "why": "An ancient Egyptian tomb. Blue, black or red.",
+   "art": "commissions/alex/67.jpg"
+  },
+  {
+   "card": "Rogue's Passage",
+   "img": "https://cards.scryfall.io/normal/front/2/e/2e38a5d6-9e99-4ace-ad2b-8dced251a0f2.jpg?1789753445",
+   "as": "SBR starting line, San Diego",
+   "why": "The race starts on the beach in San Diego. Pay four to slip a creature through unblocked.",
+   "art": "commissions/alex/68.jpg"
+  },
+  {
+   "card": "Sandstorm Verge",
+   "img": "https://cards.scryfall.io/normal/front/3/a/3ab4e0a4-2faf-456b-99e3-ee06c008538c.jpg?1783911775",
+   "as": "Sandman in the desert (SBR)",
+   "why": "Sandman runs across the desert. Pay three and a creature can't block.",
+   "art": "commissions/alex/69.jpg"
+  },
+  {
+   "card": "Sulfur Falls",
+   "img": "https://cards.scryfall.io/normal/front/2/b/2b20fa73-c6de-49c1-b3d0-6ebd543a00d0.jpg?1789599921",
+   "as": "The Red Sea",
+   "why": "The Crusaders cross the Red Sea. Blue or red.",
+   "art": "commissions/alex/70.jpg"
+  },
+  {
+   "card": "Shivan Reef",
+   "img": "https://cards.scryfall.io/normal/front/9/f/9fb3938c-9ecf-46cc-865a-0091455419f9.jpg?1789599919",
+   "as": "Karachi",
+   "why": "Karachi, a stop on the road to Egypt. Blue or red.",
+   "art": "commissions/alex/71.jpg"
+  },
+  {
+   "card": "Dragonskull Summit",
+   "img": "https://cards.scryfall.io/normal/front/9/2/92964d76-3a01-4ab6-abf9-66b754708f90.jpg?1783904527",
+   "as": "DIO's mansion rooftop",
+   "why": "The top of DIO's mansion, where the last fight starts. Black or red.",
+   "art": "commissions/alex/72.jpg"
+  },
+  {
+   "card": "Drowned Catacomb",
+   "img": "https://cards.scryfall.io/normal/front/4/a/4acb0f92-74be-40e8-b70e-61c4aaaeb47b.jpg?1789599912",
+   "as": "Strength's sunken ship",
+   "why": "Strength disguised itself as a ship at sea. Blue or black.",
+   "art": "commissions/alex/73.jpg"
+  },
+  {
+   "card": "Sunken Hollow",
+   "img": "https://cards.scryfall.io/normal/front/4/4/44f3e367-0dff-4cdb-b23a-52aa57fee946.jpg?1783906966",
+   "as": "Cairo at sunset",
+   "why": "Cairo at sunset, the end of the road. Blue or black.",
+   "art": "commissions/alex/74.jpg"
+  },
+  {
+   "card": "Smoldering Marsh",
+   "img": "https://cards.scryfall.io/normal/front/d/6/d6890462-aeb0-4356-93dc-b2eda0df0c0e.jpg?1783904517",
+   "as": "Varanasi riverbank",
+   "why": "Varanasi on the Ganges. Black or red.",
+   "art": "commissions/alex/75.jpg"
+  },
+  {
+   "card": "Sulfurous Springs",
+   "img": "https://cards.scryfall.io/normal/front/b/e/be340a1c-f1e7-446e-ae91-86ecb884479c.jpg?1789599923",
+   "as": "Death 13's dream fair",
+   "why": "Death 13's dream fair. Black or red, and the dream hurts a little.",
+   "art": "commissions/alex/76.jpg"
   }
  ],
  "invite": {
