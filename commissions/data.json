@@ -209,6 +209,321 @@
    "as": "Fissure",
    "why": "One white mana, instant speed, and the monster is exiled for good. No graveyard to come back from, so it really falls through the crack.",
    "ygo": 66788016
+  },
+  {
+   "card": "Arcane Signet",
+   "img": "https://cards.scryfall.io/normal/front/7/9/795df2ee-fbfc-4961-852c-e3ec50cc52da.jpg?1793021117",
+   "as": "Graceful Charity",
+   "why": "Graceful Charity gives you more to work with. Arcane Signet gives you more mana.",
+   "ygo": 79571449
+  },
+  {
+   "card": "Command Tower",
+   "img": "https://cards.scryfall.io/normal/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256",
+   "as": "Yami",
+   "why": "Yami is the shadowy field that started it all. Command Tower taps for any of Kaust's colors.",
+   "ygo": 59197169
+  },
+  {
+   "card": "Eternal Witness",
+   "img": "https://cards.scryfall.io/normal/front/3/9/39704000-65d3-4d39-849e-a3b617376bbc.jpg?1783915632",
+   "as": "Witch of the Black Forest",
+   "why": "Witch of the Black Forest fetches a card for you. Eternal Witness brings one back.",
+   "ygo": 78010363
+  },
+  {
+   "card": "Game Trail",
+   "img": "https://cards.scryfall.io/normal/front/2/a/2a84a604-7b05-4716-bcd8-40d2acdb76e8.jpg?1783912962",
+   "as": "Forest",
+   "why": "Forest is the field spell for beasts and plants. Game Trail is a green land.",
+   "ygo": 87430998
+  },
+  {
+   "card": "Greenbelt Radical",
+   "img": "https://cards.scryfall.io/normal/front/8/8/88e62346-cc62-4938-970c-b56beeb79fa6.jpg?1783912865",
+   "as": "Gaia The Fierce Knight",
+   "why": "Gaia charges in on horseback. The Radical pumps your team and tramples through.",
+   "ygo": 6368038
+  },
+  {
+   "card": "Jungle Shrine",
+   "img": "https://cards.scryfall.io/normal/front/0/b/0b1a84b6-4202-4413-80ed-4142c51e619a.jpg?1783904523",
+   "as": "Sogen",
+   "why": "Sogen is the field of warriors. Jungle Shrine taps for all three of Kaust's colors.",
+   "ygo": 86318356
+  },
+  {
+   "card": "Krosan Verge",
+   "img": "https://cards.scryfall.io/normal/front/1/9/19fc5bec-f877-430c-8e83-e6c5fe97f3c4.jpg?1783911875",
+   "as": "Wasteland",
+   "why": "Wasteland is a rocky field. Krosan Verge fetches two lands.",
+   "ygo": 23424603
+  },
+  {
+   "card": "Lightning Bolt",
+   "img": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
+   "as": "Hinotama",
+   "why": "Hinotama is the classic burn spell. Lightning Bolt is Magic's.",
+   "ygo": 46130346
+  },
+  {
+   "card": "Rampant Growth",
+   "img": "https://cards.scryfall.io/normal/front/0/9/099c081d-06ae-4ca5-ab3b-f70d01509258.jpg?1793281421",
+   "as": "Upstart Goblin",
+   "why": "Upstart Goblin is a cheap little boost. Rampant Growth gets you an extra land.",
+   "ygo": 70368879
+  },
+  {
+   "card": "Rootbound Crag",
+   "img": "https://cards.scryfall.io/normal/front/4/2/42d174e5-b8c2-45eb-8e08-1b94fc27cbee.jpg?1783903194",
+   "as": "Mountain",
+   "why": "Mountain is the field for dragons. Rootbound Crag is red and green.",
+   "ygo": 50913601
+  },
+  {
+   "card": "Swiftfoot Boots",
+   "img": "https://cards.scryfall.io/normal/front/3/b/3b69b12e-ef29-455c-8939-eacf44c6c3f6.jpg?1793021194",
+   "as": "Axe of Despair",
+   "why": "Axe of Despair is the equip card everyone remembers. Boots keep Kaust safe and swinging.",
+   "ygo": 40619825
+  },
+  {
+   "card": "Scroll of Fate",
+   "img": "https://cards.scryfall.io/normal/front/4/7/476d509f-efc0-4138-8dce-23fa6321279c.jpg?1783909585",
+   "as": "Card Destruction",
+   "why": "Card Destruction turns your hand into something new. Scroll of Fate turns a card into a face-down creature.",
+   "ygo": 72892473
+  },
+  {
+   "card": "Experiment Twelve",
+   "img": "https://cards.scryfall.io/normal/front/7/d/7d76089e-b21a-4d89-9562-957c18474967.jpg?1783913042",
+   "as": "Dark Magician Girl",
+   "why": "Dark Magician Girl gets stronger as the duel goes on. So does Experiment Twelve.",
+   "ygo": 38033121
+  },
+  {
+   "card": "Veiled Ascension",
+   "img": "https://cards.scryfall.io/normal/front/5/1/5196eb5b-9330-46f7-b6f7-9c1164ea27d7.jpg?1783913050",
+   "as": "Black Luster Ritual",
+   "why": "Black Luster Ritual brings out something big from hiding.",
+   "ygo": 55761792
+  },
+  {
+   "card": "Panoptic Projektor",
+   "img": "https://cards.scryfall.io/normal/front/b/0/b0912773-42ae-4149-aaa5-194856a1055a.jpg?1783913038",
+   "as": "Card of Safe Return",
+   "why": "Card of Safe Return rewards cards coming back. The Projektor makes face-down tricks cheaper.",
+   "ygo": 57953380
+  },
+  {
+   "card": "True Identity",
+   "img": "https://cards.scryfall.io/normal/front/9/7/979c3262-7680-49a3-b0dc-12154e44c317.jpg?1783913051",
+   "as": "Spellbinding Circle",
+   "why": "Spellbinding Circle locks a monster in place. True Identity turns a creature into a face-down 2/2.",
+   "ygo": 18807109
+  },
+  {
+   "card": "Trail of Mystery",
+   "img": "https://cards.scryfall.io/normal/front/5/6/56271ec9-5e41-47d3-ac76-d0743fb399cc.jpg?1783909598",
+   "as": "Magical Labyrinth",
+   "why": "Magical Labyrinth is a maze of hidden paths. Trail of Mystery pays you for every face-down creature.",
+   "ygo": 64389297
+  },
+  {
+   "card": "Boltbender",
+   "img": "https://cards.scryfall.io/normal/front/f/0/f0a18bd1-1741-4231-a312-aed1373a96dd.jpg?1783913044",
+   "as": "Penguin Soldier",
+   "why": "Penguin Soldier's flip effect changes the battle. Boltbender flips up and redirects a spell.",
+   "ygo": 93920745
+  },
+  {
+   "card": "Ugin's Mastery",
+   "img": "https://cards.scryfall.io/normal/front/9/9/995b5a27-6a95-4208-9d6d-3a3801a6d0ae.jpg?1783913037",
+   "as": "Exodia the Forbidden One",
+   "why": "Exodia is the colorless dream. Ugin's Mastery turns every colorless spell into a free face-down creature.",
+   "ygo": 33396948
+  },
+  {
+   "card": "Obscuring Aether",
+   "img": "https://cards.scryfall.io/normal/front/d/8/d8b28abe-9ff6-42aa-ade6-90b9e44d2a01.jpg?1783912990",
+   "as": "Dark Magic Curtain",
+   "why": "Dark Magic Curtain summons from behind a veil. Obscuring Aether lets you cast creatures face down for cheap.",
+   "ygo": 99789342
+  },
+  {
+   "card": "Printlifter Ooze",
+   "img": "https://cards.scryfall.io/normal/front/d/b/db7fbf69-1118-446b-b5cb-02da2de42ce3.jpg?1783913040",
+   "as": "Morphing Jar",
+   "why": "Morphing Jar is the classic flip monster. The Ooze makes copies when your face-down cards turn up.",
+   "ygo": 33508719
+  },
+  {
+   "card": "Ainok Survivalist",
+   "img": "https://cards.scryfall.io/normal/front/0/f/0f4b5b18-569f-4f61-ad2f-966ba4fbabdc.jpg?1783912993",
+   "as": "Celtic Guardian",
+   "why": "Celtic Guardian is the sturdy early warrior. The Survivalist flips up and breaks an artifact.",
+   "ygo": 91152256
+  },
+  {
+   "card": "Mastery of the Unseen",
+   "img": "https://cards.scryfall.io/normal/front/b/2/b27f4217-881d-401d-860e-d3d8689ca1e4.jpg?1783913028",
+   "as": "Swords of Revealing Light",
+   "why": "Swords of Revealing Light is the famous stall card. Mastery of the Unseen grows a face-down army.",
+   "ygo": 72302403
+  },
+  {
+   "card": "Yedora, Grave Gardener",
+   "img": "https://cards.scryfall.io/normal/front/7/b/7b852b55-bee1-46fc-87e4-5c01b90bbd43.jpg?1783909598",
+   "as": "Marshmallon",
+   "why": "Marshmallon refuses to stay gone. Yedora brings your fallen creatures back face down.",
+   "ygo": 31305911
+  },
+  {
+   "card": "Nantuko Vigilante",
+   "img": "https://cards.scryfall.io/normal/front/e/c/ec33d7d5-08f4-4737-bc5f-0be4b595395a.jpg?1783912989",
+   "as": "Harpie Lady",
+   "why": "Harpie Lady swoops in and clears the field. The Vigilante flips up and destroys a trinket.",
+   "ygo": 76812113
+  },
+  {
+   "card": "Temur War Shaman",
+   "img": "https://cards.scryfall.io/normal/front/2/4/24824ccd-d470-49eb-a07d-2fc0de817766.jpg?1783909601",
+   "as": "Buster Blader",
+   "why": "Buster Blader picks fights with big monsters. The War Shaman makes your face-down creatures fight.",
+   "ygo": 78193831
+  },
+  {
+   "card": "Root Elemental",
+   "img": "https://cards.scryfall.io/normal/front/e/8/e8d6e393-7378-4113-a5ff-44e9518eff76.jpg?1783912987",
+   "as": "Giant Soldier of Stone",
+   "why": "Giant Soldier of Stone is a big earthy body. Root Elemental flips up and drops a creature for free.",
+   "ygo": 13039848
+  },
+  {
+   "card": "Salt Road Ambushers",
+   "img": "https://cards.scryfall.io/normal/front/7/4/741e7d92-1570-4eb2-8195-e48c44672648.jpg?1783912988",
+   "as": "Time Wizard",
+   "why": "Time Wizard turns a coin flip into a payoff. The Ambushers grow every creature that flips up.",
+   "ygo": 71625222
+  },
+  {
+   "card": "Hooded Hydra",
+   "img": "https://cards.scryfall.io/normal/front/8/2/828f752e-cf94-4d0e-913d-aa425a005849.jpg?1783912991",
+   "as": "Five-Headed Dragon",
+   "why": "Five-Headed Dragon has heads to spare. The Hydra leaves snakes behind when it falls.",
+   "ygo": 99267150
+  },
+  {
+   "card": "Unexplained Absence",
+   "img": "https://cards.scryfall.io/normal/front/7/8/78f526d3-1e1f-4430-9824-ad377fd0d312.jpg?1783913050",
+   "as": "Enemy Controller",
+   "why": "Enemy Controller takes an opponent's monster away. Unexplained Absence makes one vanish.",
+   "ygo": 98045062
+  },
+  {
+   "card": "Hauntwoods Shrieker",
+   "img": "https://cards.scryfall.io/normal/front/7/4/744ef0bc-9973-450e-a0c4-056d8244f357.jpg?1783909453",
+   "as": "Summoned Skull",
+   "why": "Summoned Skull is the spooky big hitter. The Shrieker reveals what's hiding face down.",
+   "ygo": 70781052
+  },
+  {
+   "card": "Unyielding Gatekeeper",
+   "img": "https://cards.scryfall.io/normal/front/f/3/f3a0d597-d2df-4aaf-8084-c8eeda64ce60.jpg?1783912917",
+   "as": "Labyrinth Wall",
+   "why": "Labyrinth Wall holds the line. The Gatekeeper flips up and pulls a threat out of the way.",
+   "ygo": 67284908
+  },
+  {
+   "card": "Threats Around Every Corner",
+   "img": "https://cards.scryfall.io/normal/front/7/2/7201ee12-9104-48d8-aeec-08a318c8ee10.jpg?1783909449",
+   "as": "Book of Moon",
+   "why": "Book of Moon flips a monster face down. Threats Around Every Corner fills the board with face-down cards.",
+   "ygo": 14087893
+  },
+  {
+   "card": "Showstopping Surprise",
+   "img": "https://cards.scryfall.io/normal/front/1/f/1ffdad45-0111-4c6a-bfb0-25aeee7aea1d.jpg?1783913043",
+   "as": "Ring of Destruction",
+   "why": "Ring of Destruction is the famous trap that blows up a monster. The Surprise deals damage when your card flips up.",
+   "ygo": 83555666
+  },
+  {
+   "card": "Hide in Plain Sight",
+   "img": "https://cards.scryfall.io/normal/front/d/8/d87c1ed8-c644-4ad5-9a21-c7bd9a7e8d20.jpg?1783912863",
+   "as": "Magical Hats",
+   "why": "Magical Hats hides your monsters among decoys. Hide in Plain Sight hides your next creatures face down.",
+   "ygo": 81210420
+  },
+  {
+   "card": "Krosan Colossus",
+   "img": "https://cards.scryfall.io/normal/front/4/f/4f3c1e1a-bd75-4bfb-b44b-05b94f64c634.jpg?1783912990",
+   "as": "Gate Guardian",
+   "why": "Gate Guardian is huge. So is Krosan Colossus.",
+   "ygo": 25833572
+  },
+  {
+   "card": "Austere Command",
+   "img": "https://cards.scryfall.io/normal/front/2/b/2b0b3a09-6964-4615-bfc5-4835d07cf6f8.jpg?1793281318",
+   "as": "Torrential Tribute",
+   "why": "Torrential Tribute wipes the field. Austere Command picks what gets wiped.",
+   "ygo": 53582587
+  },
+  {
+   "card": "Master of Pearls",
+   "img": "https://cards.scryfall.io/normal/front/5/c/5c0267c9-e0a7-4c16-afc9-f05de9fccaba.jpg?1783913028",
+   "as": "Mystical Elf",
+   "why": "Mystical Elf guards with soft light. Master of Pearls flips up and makes your team tougher.",
+   "ygo": 15025844
+  },
+  {
+   "card": "Branch of Vitu-Ghazi",
+   "img": "https://cards.scryfall.io/normal/front/7/3/73a8169f-b858-47a5-9c76-2e7c50ad4ecd.jpg?1783912825",
+   "as": "Rising Air Current",
+   "why": "Rising Air Current is the wind field. Branch of Vitu-Ghazi can be cast as a face-down creature.",
+   "ygo": 45778932
+  },
+  {
+   "card": "Exotic Orchard",
+   "img": "https://cards.scryfall.io/normal/front/0/a/0a4a51a3-fb8b-4611-8f94-fbcab547423c.jpg?1793021293",
+   "as": "Umi",
+   "why": "Umi is the sea field. Exotic Orchard taps for whatever your opponents can make.",
+   "ygo": 22702055
+  },
+  {
+   "card": "Canopy Vista",
+   "img": "https://cards.scryfall.io/normal/front/d/b/dbded07b-46d4-4efe-9ab1-00b8b1ae8e5a.jpg?1793281447",
+   "as": "Gaia Power",
+   "why": "Gaia Power is the earth field. Canopy Vista is green and white.",
+   "ygo": 56594520
+  },
+  {
+   "card": "Cinder Glade",
+   "img": "https://cards.scryfall.io/normal/front/e/c/ec93087a-5728-40e8-8625-a1d175d5252c.jpg?1783903207",
+   "as": "Molten Destruction",
+   "why": "Molten Destruction is the volcano field. Cinder Glade is red and green.",
+   "ygo": 19384334
+  },
+  {
+   "card": "Zoetic Cavern",
+   "img": "https://cards.scryfall.io/normal/front/3/7/37f10035-bf05-460d-9390-433caa2570f4.jpg?1783912946",
+   "as": "Mystic Plasma Zone",
+   "why": "Mystic Plasma Zone is a strange dark field. Zoetic Cavern can be played face down as a creature.",
+   "ygo": 18161786
+  },
+  {
+   "card": "Fortified Village",
+   "img": "https://cards.scryfall.io/normal/front/b/0/b0a062a6-fec2-48f8-9e13-f2126791c768.jpg?1793281454",
+   "as": "Luminous Spark",
+   "why": "Luminous Spark is a bright field. Fortified Village is green and white.",
+   "ygo": 81777047
+  },
+  {
+   "card": "Kessig Wolf Run",
+   "img": "https://cards.scryfall.io/normal/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980",
+   "as": "Black Luster Soldier",
+   "why": "Black Luster Soldier is the ultimate warrior. Kessig Wolf Run turns any creature into a huge attacker.",
+   "ygo": 5405694
   }
  ],
  "alex": [
@@ -216,7 +531,7 @@
    "card": "Obeka, Splitter of Seconds",
    "img": "https://cards.scryfall.io/normal/front/0/3/03415c42-086e-4a2e-9be8-5cdcde83f134.jpg?1783911787",
    "as": "DIO / The World",
-   "why": "Every point of combat damage gives you an extra upkeep. Hit for 5 and time stops for five upkeeps. ZA WARUDO! Its menace is the famous \u30b4\u30b4\u30b4\u30b4 \"Menacing\" text.",
+   "why": "Every point of combat damage gives you an extra upkeep. Hit for 5 and time stops for five upkeeps. ZA WARUDO! Its menace is the famous ゴゴゴゴ \"Menacing\" text.",
    "art": "commissions/alex/01.jpg"
   },
   {
@@ -355,7 +670,7 @@
   {
    "card": "Distortion Strike",
    "img": "https://cards.scryfall.io/normal/front/5/7/57556595-8ede-4a35-b3a4-0e6f8bfc4d9d.jpg?1783935548",
-   "as": "To Be Continued \u21e6",
+   "as": "To Be Continued ⇦",
    "why": "Rebound literally continues next turn. Unblockable now, and again next upkeep.",
    "art": "commissions/alex/21.jpg"
   },
@@ -475,7 +790,7 @@
     "card": "Gingerbread Hunter",
     "group": "extra",
     "set": "Wilds of Eldraine",
-    "artist": "Milivoj \u0106eran",
+    "artist": "Milivoj Ćeran",
     "card_img": "commissions/invite/gingerbread-hunter-card.jpg",
     "art": "commissions/invite/gingerbread-hunter-art.jpg"
    },
@@ -483,7 +798,7 @@
     "card": "Tough Cookie",
     "group": "extra",
     "set": "Foundations Jumpstart",
-    "artist": "Milivoj \u0106eran",
+    "artist": "Milivoj Ćeran",
     "card_img": "commissions/invite/tough-cookie-card.jpg",
     "art": "commissions/invite/tough-cookie-art.jpg"
    },
