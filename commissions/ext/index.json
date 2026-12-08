@@ -167,10 +167,6 @@
   "aspect": 1.3686,
   "card": "Scroll of Fate"
  },
- "38033121": {
-  "aspect": 1.3686,
-  "card": "Experiment Twelve"
- },
  "55761792": {
   "aspect": 1.3686,
   "card": "Veiled Ascension"
@@ -302,5 +298,9 @@
  "87624166": {
   "aspect": 1.3686,
   "card": "Exotic Orchard"
+ },
+ "64428736": {
+  "aspect": 1.3686,
+  "card": "Experiment Twelve"
  }
 }
