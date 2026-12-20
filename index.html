@@ -277,6 +277,13 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .com-checks input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .com-item.is-printed{opacity:.6}
+.com-stage{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 2px;padding:10px 14px;border-radius:10px;font-weight:700;color:#fff}
+.com-stage:first-child{margin-top:0}
+.com-stage small{font-weight:500;opacity:.9}
+.com-stage b{margin-left:auto;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;font-size:.85rem}
+.com-stage.todo{background:#c4452f}.com-stage.ready{background:#c98a12}.com-stage.printed{background:#3d7a4f}
+.undo-btn[hidden]{display:none}
+.undo-btn{display:inline-flex;align-items:center;gap:6px}
 .com-pair{display:grid;grid-template-columns:1fr auto 1.25fr;gap:8px;align-items:center}
 .com-pair img{width:100%;border-radius:8px;display:block;background:var(--chip)}
 .com-pair .arrow{color:var(--accent);font-weight:700;font-size:1.3rem}
@@ -631,7 +638,7 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
       <div class="status" id="swStatus" role="status"></div>
     </div>
     <div class="mat">
-      <div class="top"><strong>Preview</strong><span class="count" id="swName"></span></div>
+      <div class="top"><strong>Preview</strong><span class="count" id="swName"></span><button type="button" class="small undo-btn" id="swUndo" disabled title="Undo the last move, zoom or art box change (Ctrl+Z)">↶ Undo</button></div>
       <div class="swap-stage"><canvas id="swCanvas" width="745" height="1040" aria-label="Card preview"></canvas></div>
     </div>
   </div>
@@ -640,6 +647,7 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
     <div class="com-head">
       <h2>Commissions</h2>
       <div class="seg" role="group" aria-label="Deck"><button type="button" data-com="spencer" aria-pressed="true">Spencer · Yu-Gi-Oh!</button><button type="button" data-com="alex" aria-pressed="false">Alex · JoJo</button><button type="button" data-com="invite" aria-pressed="false">Christmas invite</button></div>
+      <button type="button" class="small undo-btn" id="comUndo" hidden>↶ Undo</button>
     </div>
     <p class="swap-note" id="comNote" style="margin:0 0 14px"></p>
     <div class="com-grid" id="comGrid"></div>
@@ -1485,6 +1493,29 @@ bOpts(); showMode(); route();
   const FRAMES = { mtg: { x: .0779, y: .1135, w: .8443, h: .4433 }, full: { x: 0, y: 0, w: 1, h: 1 } };
   const S = { card: null, cardName: "", art: null, artName: "", frame: "mtg", rect: { ...FRAMES.mtg }, zoom: 1, ox: 0, oy: 0, copies: 1 };
   const cv = el("swCanvas"), g = cv.getContext("2d");
+  // ---- undo for moves, zoom and art box edits ----
+  const hist = [];
+  const snapNow = () => JSON.stringify({ frame: S.frame, rect: S.rect, zoom: S.zoom, ox: S.ox, oy: S.oy, fill: el("swFill") ? el("swFill").value : null });
+  const snap = () => { const v = snapNow(); if (hist[hist.length - 1] !== v){ hist.push(v); if (hist.length > 60) hist.shift(); } el("swUndo").disabled = !S.card; };
+  function undoSwap(){
+    let v; do { v = hist.pop(); } while (v && v === snapNow());
+    if (!v) { el("swUndo").disabled = true; return; }
+    const o = JSON.parse(v); S.frame = o.frame; S.rect = o.rect; S.zoom = o.zoom; S.ox = o.ox; S.oy = o.oy;
+    el("swFrame").value = o.frame; el("swZoom").value = o.zoom; if (o.fill != null) el("swFill").value = o.fill;
+    drawPreview(); el("swUndo").disabled = !hist.length;
+  }
+  el("swUndo").addEventListener("click", undoSwap);
+  document.addEventListener("change", e => { if (e.target.id === "swFrame") snap(); }, true);
+  let wheelT = 0;
+  cv.addEventListener("pointerdown", () => { if (S.card) snap(); }, true);
+  cv.addEventListener("wheel", () => { if (S.art && Date.now() - wheelT > 500) snap(); wheelT = Date.now(); }, { capture: true, passive: true });
+  document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#swZoom, #swFill, #swCenter, #swRefit")) snap(); }, true);
+  document.addEventListener("focusin", e => { if (e.target.id === "swFrame" || e.target.id === "swZoom" || e.target.id === "swFill") snap(); }, true);
+  document.addEventListener("keydown", e => {
+    if (el("view-art").hidden || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || e.shiftKey) return;
+    if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !/range|checkbox/.test(document.activeElement.type)) return;
+    e.preventDefault(); undoSwap();
+  });
   const status = t => { el("swStatus").textContent = t || ""; };
   const proxied = location.protocol.startsWith("http") && /vercel\.app$|localhost/.test(location.hostname);
 
@@ -1917,6 +1948,7 @@ bOpts(); showMode(); route();
   async function useArt(src, name, cors){
     try { S.art = await loadImage(src, cors); }
     catch { status("Couldn't load that art" + (cors && !proxied ? " here. Open the site at proxy-print-sheet.vercel.app to pull Yu-Gi-Oh! art." : ".")); return; }
+    if (S.art) snap();
     S.artName = name; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1;
     S.artBase = S.art; S.extFor = ""; const ym = String(src).match(/(?:id=|cards_cropped\/)(\d+)/); S.artYgo = ym ? ym[1] : "";
     status(S.card ? "Art added. Drag to move it, resize with the slider, then Save PNG." : "Art ready. Now pick the Magic card to put it on.");
@@ -2183,7 +2215,9 @@ bOpts(); showMode(); route();
     el("comNote").textContent = deck === "spencer"
       ? `Spencer's ${list.length}: each Magic card and the Yu-Gi-Oh! card it becomes. Make it opens Art swap with that card and art loaded.`
       : `Alex's ${list.length}: each Magic card and the JoJo art it gets. Make it opens Art swap with that card and art loaded.`;
-    grid.innerHTML = list.map((c, i) => {
+    const stage = i => marks.has(`${deck}/${i + 1}/printed`) ? "printed" : marks.has(`${deck}/${i + 1}/ready`) ? "ready" : "todo";
+    const STAGES = [["todo", "Needs work", "art still to make"], ["ready", "Ready to print", "art done, not printed yet"], ["printed", "Printed", "all done"]];
+    const card = (c, i) => {
       const shown = deck === "spencer" ? ygo(c.ygo) : c.art;
       return `<article class="com-item${marks.has(`${deck}/${i + 1}/printed`) ? " is-printed" : ""}">${i >= 30 ? NEW_BADGE : ""}
         <h3>${String(i + 1).padStart(2, "0")}. ${esc(c.card)} <span>→ ${esc(c.as)}</span></h3>
@@ -2192,21 +2226,44 @@ bOpts(); showMode(); route();
         <div class="com-checks">${[["ready","Ready to print"],["printed","Printed"]].map(([k,t]) => `<label><input type="checkbox" data-mark="${deck}/${i + 1}/${k}"${marks.has(`${deck}/${i + 1}/${k}`) ? " checked" : ""}> ${t}</label>`).join("")}</div>
         <div class="com-actions"><button type="button" class="small primary" data-make="${i}">Make it</button><a class="btn small" href="${esc(deck === "spencer" ? ygo(c.ygo, true) : c.art)}" download="${esc(String(i + 1).padStart(2, "0") + " " + c.as + " - for " + c.card)}" target="_blank" rel="noopener">Download art</a></div>
       </article>`;
+    };
+    grid.innerHTML = STAGES.map(([k, t, sub]) => {
+      const ids = list.map((_, i) => i).filter(i => stage(i) === k);
+      return ids.length ? `<div class="com-stage ${k}">${t} <small>${sub}</small><b>${ids.length}</b></div>` + ids.map(i => card(list[i], i)).join("") : "";
     }).join("");
+  }
+  const undoStack = [];
+  const undoBtn = el("comUndo");
+  const showUndo = () => {
+    const last = undoStack[undoStack.length - 1];
+    undoBtn.hidden = !last || last.deck !== deck;
+    if (last){ const [, n, k] = last.key.split("/"); undoBtn.textContent = `↶ Undo ${last.on ? "ticking" : "unticking"} ${k === "ready" ? "Ready to print" : "Printed"} on #${n}`; }
+  };
+  async function setMark(key, on){
+    on ? marks.add(key) : marks.delete(key); render();
+    try {
+      const r = await fetch("/api/marks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, on }) });
+      if (!r.ok) throw 0; return true;
+    } catch {
+      on ? marks.delete(key) : marks.add(key); render();
+      el("comNote").textContent = "Couldn't save that checkbox. Try again in a moment."; return false;
+    }
   }
   el("comGrid").addEventListener("change", async e => {
     const b = e.target.closest("[data-mark]"); if (!b) return;
     const key = b.dataset.mark, on = b.checked;
-    on ? marks.add(key) : marks.delete(key);
-    if (key.endsWith("/printed")) b.closest(".com-item").classList.toggle("is-printed", on);
-    try {
-      const r = await fetch("/api/marks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, on }) });
-      if (!r.ok) throw 0;
-    } catch {
-      b.checked = !on; on ? marks.delete(key) : marks.add(key);
-      if (key.endsWith("/printed")) b.closest(".com-item").classList.toggle("is-printed", !on);
-      el("comNote").textContent = "Couldn't save that checkbox. Try again in a moment.";
-    }
+    if (await setMark(key, on)){ undoStack.push({ key, on, deck }); if (undoStack.length > 50) undoStack.shift(); showUndo(); }
+  });
+  async function undoMark(){
+    const last = undoStack.pop(); if (!last) return;
+    if (!(await setMark(last.key, !last.on))) undoStack.push(last);
+    showUndo();
+  }
+  undoBtn.addEventListener("click", undoMark);
+  document.addEventListener("keydown", e => {
+    if (el("view-commissions").hidden || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || e.shiftKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && document.activeElement.type !== "checkbox") return;
+    e.preventDefault(); undoMark();
   });
   el("comGrid").addEventListener("click", e => {
     const b = e.target.closest("[data-make]"); if (!b) return;
@@ -2214,7 +2271,7 @@ bOpts(); showMode(); route();
     window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim() });
   });
   document.querySelectorAll("[data-com]").forEach(b => b.addEventListener("click", () => {
-    deck = b.dataset.com; document.querySelectorAll("[data-com]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (data) render();
+    deck = b.dataset.com; document.querySelectorAll("[data-com]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (data) render(); showUndo();
   }));
   window.__comLoad = async () => {
     if (data) return;
