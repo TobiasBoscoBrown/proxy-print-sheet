@@ -277,6 +277,14 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .com-checks input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .com-item.is-printed{opacity:.6}
+.ed-wrap{max-width:720px}
+.ed-l{display:block;font-weight:600;margin:12px 0 4px}
+#view-edit input,#view-edit textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff);color:inherit}
+.ed-log{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.ed-log li.ed-i{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel,#fff);display:flex;gap:10px;align-items:flex-start}
+.ed-i .ed-b{flex:1;min-width:0}.ed-i p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}
+.ed-tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;white-space:nowrap}
+.ed-tag.done{background:#3d7a4f}.ed-tag.refused,.ed-tag.failed{background:#c4452f}.ed-tag.reverted{background:#777}.ed-tag.working{background:#c98a12}
 .com-final{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
 .com-final img{width:min(220px,70%);border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .com-final figcaption{font-size:.75rem;color:var(--muted)}
@@ -336,7 +344,7 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
     <p>Lay out proxy cards at true size for printing, and make names, type lines, P/T, rules text, symbols and flavor text as transparent PNGs.</p>
     <div class="spec">63 × 88 MM · 300 DPI · 9 CARDS PER SHEET</div>
   </header>
-  <nav class="tabs" aria-label="Tools"><a href="#sheet" aria-current="page">Print sheet</a><a href="#assets" aria-current="false">Card assets</a><a href="#art" aria-current="false">Art swap</a><a href="#commissions" aria-current="false">Commissions</a></nav>
+  <nav class="tabs" aria-label="Tools"><a href="#sheet" aria-current="page">Print sheet</a><a href="#assets" aria-current="false">Card assets</a><a href="#art" aria-current="false">Art swap</a><a href="#commissions" aria-current="false">Commissions</a><a href="#edit" aria-current="false">Edit with Claude</a></nav>
 
   <section id="view-sheet">
   <div class="grid">
@@ -655,6 +663,19 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
     </div>
     <p class="swap-note" id="comNote" style="margin:0 0 14px"></p>
     <div class="com-grid" id="comGrid"></div>
+  </section>
+  <section id="view-edit" hidden>
+    <div class="ed-wrap">
+      <h2 style="margin:0 0 4px">Edit with Claude</h2>
+      <p class="swap-note" style="margin:0 0 14px">Describe a change to this site in plain words. Claude makes it, checks it and puts it live, usually within a few minutes. Every change is listed below with an Undo.</p>
+      <label class="ed-l" for="edPass">Passcode</label>
+      <input id="edPass" type="password" autocomplete="current-password" placeholder="Ask Toby for it">
+      <label class="ed-l" for="edText">What should change?</label>
+      <textarea id="edText" rows="5" maxlength="1500" placeholder="Like: on the Commissions tab, make the Printed banner purple"></textarea>
+      <div class="swap-row" style="margin-top:10px"><button class="primary" id="edSend">Send to Claude</button><span class="swap-note" id="edStatus" role="status"></span></div>
+      <h3 style="margin:26px 0 8px">Recent changes</h3>
+      <ol class="ed-log" id="edLog"><li class="swap-note">Loading…</li></ol>
+    </div>
   </section>
 </div>
 
@@ -1049,8 +1070,9 @@ function setSymColors(bold){ for (const k in SYM) symImgs[k].src = manaSrc(k, bo
 
 // ---- view switching ----
 function route(){
-  const v = ({ "#assets": "assets", "#art": "art", "#commissions": "commissions" })[location.hash] || "sheet";
-  $("view-sheet").hidden = v !== "sheet"; $("view-assets").hidden = v !== "assets"; $("view-art").hidden = v !== "art"; $("view-commissions").hidden = v !== "commissions";
+  const v = ({ "#assets": "assets", "#art": "art", "#commissions": "commissions", "#edit": "edit" })[location.hash] || "sheet";
+  $("view-sheet").hidden = v !== "sheet"; $("view-assets").hidden = v !== "assets"; $("view-art").hidden = v !== "art"; $("view-commissions").hidden = v !== "commissions"; $("view-edit").hidden = v !== "edit";
+  if (v === "edit" && window.__editLoad) window.__editLoad();
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
   if (v === "assets") draw();
   if (v === "art" && window.__swapDraw) window.__swapDraw();
@@ -2309,6 +2331,49 @@ bOpts(); showMode(); route();
     catch { el("comNote").textContent = "Couldn't load the commission list."; }
   };
   if (location.hash === "#commissions") window.__comLoad();
+})();
+</script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const status = t => { el("edStatus").textContent = t || ""; };
+  let pending = []; try { pending = JSON.parse(localStorage.getItem("edPending") || "[]"); } catch {}
+  try { el("edPass").value = localStorage.getItem("edPass") || ""; } catch {}
+  const savePending = () => { try { localStorage.setItem("edPending", JSON.stringify(pending.slice(-20))); } catch {} };
+  let log = [], timer = 0;
+  async function load(){
+    try { log = await fetch("site-edits.json?t=" + Date.now()).then(r => r.ok ? r.json() : []); } catch { log = []; }
+    const done = new Set(log.map(e => e.id));
+    pending = pending.filter(p => !done.has(p.id) && Date.now() - p.at < 30 * 60e3); savePending();
+    const rows = [...pending.map(p => ({ id: p.id, request: p.request, status: "working", summary: "Claude is on it. This updates by itself." })), ...log.slice().reverse()];
+    el("edLog").innerHTML = rows.length ? rows.map(e => `<li class="ed-i"><span class="ed-tag ${esc(e.status)}">${({ done: "Live", refused: "Refused", failed: "Failed", reverted: "Undone", working: "Working" })[e.status] || esc(e.status)}</span>
+      <div class="ed-b"><strong>${esc(e.request)}</strong><p>${esc(e.summary || "")}${e.at ? " · " + esc(new Date(e.at).toLocaleString()) : ""}</p></div>
+      ${e.status === "done" && !String(e.id).endsWith("-revert") ? `<button type="button" class="small" data-undo="${esc(e.id)}">Undo</button>` : ""}</li>`).join("") : '<li class="swap-note">No changes yet.</li>';
+    clearTimeout(timer); if (pending.length && !el("view-edit").hidden) timer = setTimeout(load, 20000);
+  }
+  async function send(body, label){
+    const passcode = el("edPass").value.trim(); if (!passcode){ status("Type the passcode first."); el("edPass").focus(); return null; }
+    try { localStorage.setItem("edPass", passcode); } catch {}
+    status("Sending…");
+    try {
+      const r = await fetch("/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passcode, ...body }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok){ status(j.error || "That didn't go through."); return null; }
+      pending.push({ id: body.revert ? j.id + "-revert" : j.id, request: label, at: Date.now() }); savePending();
+      status("Sent. Claude is working on it."); load(); return j;
+    } catch { status("That didn't go through. Check your connection."); return null; }
+  }
+  el("edSend").addEventListener("click", async () => {
+    const text = el("edText").value.trim(); if (text.length < 5){ status("Say a bit more about the change."); return; }
+    el("edSend").disabled = true; if (await send({ text }, text.slice(0, 300))) el("edText").value = ""; el("edSend").disabled = false;
+  });
+  el("edLog").addEventListener("click", async e => {
+    const b = e.target.closest("[data-undo]"); if (!b) return;
+    b.disabled = true; if (!(await send({ revert: b.dataset.undo }, "Undo edit " + b.dataset.undo))) b.disabled = false;
+  });
+  window.__editLoad = load;
+  if (location.hash === "#edit") load();
 })();
 </script>
 </body></html>
