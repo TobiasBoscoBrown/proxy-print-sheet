@@ -287,6 +287,10 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .ed-i .ed-b{flex:1;min-width:0}.ed-i p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}
 .ed-tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;white-space:nowrap}
 .ed-tag.done{background:#3d7a4f}.ed-tag.refused,.ed-tag.failed{background:#c4452f}.ed-tag.reverted{background:#777}.ed-tag.working{background:#c98a12}
+.com-vers{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.com-vers button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:2px solid var(--line);border-radius:8px;background:var(--panel,#fff);font-size:.72rem;font-weight:600;cursor:pointer;color:inherit}
+.com-vers button img{height:44px;width:auto;border-radius:4px;display:block}
+.com-vers button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
 .com-final{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
 .com-final img{width:min(220px,70%);border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .com-final figcaption{font-size:.75rem;color:var(--muted)}
@@ -2038,6 +2042,7 @@ bOpts(); showMode(); route();
   function extKey(){ return S.artName + "|" + boxAspect().toFixed(3); }
   function scheduleFit(){ clearTimeout(extTimer); extTimer = setTimeout(applyFit, 450); }
   async function precomputed(a){
+    if (S.com && S.com.verFile){ if (Math.abs(S.com.aspect / a - 1) <= .02){ try { return await loadImage(S.com.verFile, false); } catch {} } }
     if (!S.artYgo) return null;
     if (!extIdx){ try { extIdx = await fetch("commissions/ext/index.json").then(r => r.ok ? r.json() : {}); } catch { extIdx = {}; } }
     const e = extIdx[S.artYgo];
@@ -2048,7 +2053,7 @@ bOpts(); showMode(); route();
   S.engine = "auto"; const extCache = {};
   try { const e = localStorage.getItem("swEngine"); if (e) S.engine = e; } catch {}
   async function runEngine(eng, a, say){
-    const ck = S.artName + "|" + a.toFixed(3) + "|" + eng;
+    const ck = S.artName + "|" + a.toFixed(3) + "|" + eng + (eng === "saved" && S.com && S.com.verFile ? "|" + S.com.verFile : "");
     if (extCache[ck]) return extCache[ck];
     let im = null;
     if (eng === "saved") im = await precomputed(a);
@@ -2265,7 +2270,10 @@ bOpts(); showMode(); route();
 <script>
 (() => {
   const el = id => document.getElementById(id);
-  let data = null, deck = "spencer", marks = new Set(), finals = {};
+  let data = null, deck = "spencer", marks = new Set(), finals = {}, vers = {};
+  const VLABEL = { flux: "FLUX AI", ours: "Our AI", orig: "Original" };
+  const nn = n => String(n).padStart(2, "0");
+  const chosen = n => { const v = vers[n]; if (!v) return null; return v.opts.find(o => marks.has(`spencer/${n}/ver-${o}`)) || v.default; };
   const NEW_BADGE = `<svg class="com-new" viewBox="0 0 40 40" role="img" aria-label="New"><title>New</title><path d="M20 2l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 27.4 9.7 33.2l2.4-11.4-8.6-7.9 11.6-1.3z" fill="#ffd1e8" stroke="#e8579b" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="19" r="1.8" fill="#3a2230"/><circle cx="24" cy="19" r="1.8" fill="#3a2230"/><circle cx="16.6" cy="18.4" r=".6" fill="#fff"/><circle cx="24.6" cy="18.4" r=".6" fill="#fff"/><ellipse cx="13" cy="22.5" rx="2" ry="1.2" fill="#ff8fc1"/><ellipse cx="27" cy="22.5" rx="2" ry="1.2" fill="#ff8fc1"/><path d="M18 22.5q2 2 4 0" fill="none" stroke="#3a2230" stroke-width="1.3" stroke-linecap="round"/></svg>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const proxied = location.protocol.startsWith("http") && /vercel\.app$|localhost/.test(location.hostname);
@@ -2297,10 +2305,12 @@ bOpts(); showMode(); route();
       return `<article class="com-item${marks.has(`${deck}/${i + 1}/printed`) ? " is-printed" : ""}">${i >= 30 ? NEW_BADGE : ""}
         <h3>${String(i + 1).padStart(2, "0")}. ${esc(c.card)} <span>→ ${esc(c.as)}</span></h3>
         ${stage(i) !== "todo" ? (() => { const k = `${deck}/${i + 1}`, mine = finals[k];
-          const src = mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${String(i + 1).padStart(2, "0")}.jpg`;
+          const ch = deck === "spencer" ? chosen(i + 1) : null;
+          const src = mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${String(i + 1).padStart(2, "0")}${ch ? "-" + ch : ""}.jpg`;
           return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)} as ${esc(c.as)}, finished"></a><figcaption>${mine ? "Saved from Art swap" : "Preview"}</figcaption></figure>`; })()
         : `<div class="com-pair"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.card)}"><span class="arrow" aria-hidden="true">→</span><img loading="lazy" src="${esc(shown)}" alt="${esc(c.as)}"></div>`}
         <p class="com-why">${esc(c.why)}</p>
+        ${deck === "spencer" && vers[i + 1] && vers[i + 1].opts.length > 1 ? `<div class="com-vers" role="group" aria-label="Art version">${vers[i + 1].opts.map(o => `<button type="button" data-ver="${i + 1}|${o}" aria-pressed="${chosen(i + 1) === o}" title="Use the ${VLABEL[o]} version"><img loading="lazy" src="commissions/ext/v/${nn(i + 1)}-${o}.jpg" alt=""><span>${VLABEL[o]}</span></button>`).join("")}</div>` : ""}
         <div class="com-checks">${[["ready","Ready to print"],["printed","Printed"]].map(([k,t]) => `<label><input type="checkbox" data-mark="${deck}/${i + 1}/${k}"${marks.has(`${deck}/${i + 1}/${k}`) ? " checked" : ""}> ${t}</label>`).join("")}</div>
         <div class="com-actions"><button type="button" class="small primary" data-make="${i}">Make it</button><a class="btn small" href="${esc(deck === "spencer" ? ygo(c.ygo, true) : c.art)}" download="${esc(String(i + 1).padStart(2, "0") + " " + c.as + " - for " + c.card)}" target="_blank" rel="noopener">Download art</a></div>
       </article>`;
@@ -2315,7 +2325,8 @@ bOpts(); showMode(); route();
   const showUndo = () => {
     const last = undoStack[undoStack.length - 1];
     undoBtn.hidden = !last || last.deck !== deck;
-    if (last){ const [, n, k] = last.key.split("/"); undoBtn.textContent = `↶ Undo ${last.on ? "ticking" : "unticking"} ${k === "ready" ? "Ready to print" : "Printed"} on #${n}`; }
+    if (last && last.ver) undoBtn.textContent = `↶ Undo art change on #${last.n}`;
+    else if (last){ const [, n, k] = last.key.split("/"); undoBtn.textContent = `↶ Undo ${last.on ? "ticking" : "unticking"} ${k === "ready" ? "Ready to print" : "Printed"} on #${n}`; }
   };
   async function setMark(key, on){
     on ? marks.add(key) : marks.delete(key); render();
@@ -2332,8 +2343,19 @@ bOpts(); showMode(); route();
     const key = b.dataset.mark, on = b.checked;
     if (await setMark(key, on)){ undoStack.push({ key, on, deck }); if (undoStack.length > 50) undoStack.shift(); showUndo(); }
   });
+  async function setVersion(n, v){
+    let ok = true;
+    for (const o of vers[n].opts){ const k = `spencer/${n}/ver-${o}`, want = o === v && v !== vers[n].default; if (marks.has(k) !== want) ok = (await setMark(k, want)) && ok; }
+    return ok;
+  }
+  el("comGrid").addEventListener("click", async e => {
+    const b = e.target.closest("[data-ver]"); if (!b) return;
+    const [n, v] = b.dataset.ver.split("|"), prev = chosen(n); if (prev === v) return;
+    if (await setVersion(n, v)){ undoStack.push({ ver: true, n, prev, deck: "spencer" }); if (undoStack.length > 50) undoStack.shift(); showUndo(); }
+  });
   async function undoMark(){
     const last = undoStack.pop(); if (!last) return;
+    if (last.ver){ if (!(await setVersion(last.n, last.prev))) undoStack.push(last); showUndo(); return; }
     if (!(await setMark(last.key, !last.on))) undoStack.push(last);
     showUndo();
   }
@@ -2347,7 +2369,8 @@ bOpts(); showMode(); route();
     const b = e.target.closest("[data-make]"); if (!b) return;
     const c = data[deck][+b.dataset.make];
     const n = +b.dataset.make + 1;
-    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card } });
+    const ch = deck === "spencer" ? chosen(n) : null;
+    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card, verFile: ch ? `commissions/ext/v/${nn(n)}-${ch}.jpg` : null, aspect: ch ? vers[n].aspect : null } });
   });
   document.querySelectorAll("[data-com]").forEach(b => b.addEventListener("click", () => {
     deck = b.dataset.com; document.querySelectorAll("[data-com]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (data) render(); showUndo();
@@ -2358,7 +2381,8 @@ bOpts(); showMode(); route();
     el("comNote").textContent = "Loading…";
     const f = fetch("/api/final").then(r => r.ok ? r.json() : { saved: {} }).catch(() => ({ saved: {} }));
     const m = fetch("/api/marks").then(r => r.ok ? r.json() : { marks: [] }).catch(() => ({ marks: [] }));
-    try { data = await (await fetch("commissions/data.json")).json(); marks = new Set((await m).marks || []); finals = (await f).saved || {}; render(); }
+    const vj = fetch("commissions/ext/versions.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    try { data = await (await fetch("commissions/data.json")).json(); vers = await vj; marks = new Set((await m).marks || []); finals = (await f).saved || {}; render(); }
     catch { el("comNote").textContent = "Couldn't load the commission list."; }
   };
   if (location.hash === "#commissions") window.__comLoad();

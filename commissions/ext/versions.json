@@ -1,0 +1,638 @@
+{
+"1": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"2": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"3": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"4": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"5": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"6": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3878
+},
+"7": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"8": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"9": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"10": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3622
+},
+"11": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"12": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"13": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"14": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"15": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"16": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"17": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"18": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"19": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"20": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"21": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.367
+},
+"22": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"23": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"24": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"25": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"26": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"27": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"28": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"29": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3606
+},
+"30": {
+"default": "flux",
+"opts": [
+"flux",
+"orig"
+],
+"aspect": 1.3686
+},
+"31": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"32": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"33": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"34": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"35": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"36": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"37": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"38": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"39": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"40": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"41": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"42": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"43": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"44": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"45": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"46": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"47": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"48": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"49": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"50": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"51": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"52": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"53": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"54": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"55": {
+"default": "flux",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"56": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"57": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"58": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"59": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"60": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"61": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"62": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"63": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"64": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"65": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"66": {
+"default": "ours",
+"opts": [
+"flux",
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"67": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"68": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"69": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"70": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"71": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"72": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"73": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"74": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+},
+"75": {
+"default": "ours",
+"opts": [
+"ours",
+"orig"
+],
+"aspect": 1.3686
+}
+}

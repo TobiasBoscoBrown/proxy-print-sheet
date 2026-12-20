@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
       const key = String(b.key || "");
-      if (!/^(spencer|alex)\/\d{1,3}\/(ready|printed)$/.test(key)) { res.statusCode = 400; res.end('{"error":"bad key"}'); return; }
+      if (!/^(spencer|alex)\/\d{1,3}\/(ready|printed|ver-(flux|ours|orig))$/.test(key)) { res.statusCode = 400; res.end('{"error":"bad key"}'); return; }
       const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list: LIST, card: key, bought: !!b.on }) });
       res.statusCode = r.status; res.end(await r.text()); return;
     }
