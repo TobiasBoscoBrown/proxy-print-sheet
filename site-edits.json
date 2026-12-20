@@ -47,5 +47,12 @@
     "request": "Add the ability to send pictures in the editor also in the commissions page don't show case what what card is turning into what just showcase the card as it currently is so only show one card also when picking between flux or any possible picture don't have that on the commissions page have that in ",
     "status": "done",
     "summary": "Edit with Claude now has an Add pictures box (up to 4, drop or paste works; uploads switch on once a Vercel Blob store is connected), Commissions shows just one image per card as it currently is, and the FLUX AI / Our AI / Original picker moved from Commissions into Art swap when a card is opened with Make it."
+  },
+  {
+    "id": "mxwf3pxs4f12",
+    "at": "2026-12-20T22:29:01Z",
+    "request": "Photo upload test from Toby's assistant: open the attached photo and write its main color in the change log summary. Do not change anything else on the site.",
+    "status": "done",
+    "summary": "Photo upload test worked: the attached photo is solid red (RGB 220, 30, 30 / #DC1E1E), and nothing else on the site was changed."
   }
 ]
