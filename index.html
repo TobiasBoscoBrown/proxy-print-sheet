@@ -284,7 +284,7 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-item.is-printed{opacity:.6}
 .ed-wrap{max-width:720px}
 .ed-l{display:block;font-weight:600;margin:12px 0 4px}
-.ed-drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:10px;padding:10px 12px}
+.ed-drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px dashed rgba(220,240,250,.45);border-radius:10px;padding:10px 12px}
 .ed-drop.over{border-color:var(--accent)}
 .ed-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .ed-thumbs:empty{display:none}
@@ -353,14 +353,19 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 @media (max-width:860px){#view-art .mat{order:-1}#view-art .swap-stage{min-height:0;padding:10px}#view-art .swap-stage canvas{max-height:46vh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Living sea backdrop: drifting caustics, light shafts and slow-swimming sharks behind the panels. */
-:root{--shark:#0b3049;--shark-op:.4;--ray:rgba(220,244,255,.55);--caus-op:.4}
+:root{--shark:#3a7aa0;--shark-op:.45;--ray:rgba(220,244,255,.55);--caus-op:.4}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.13}}
 :root[data-theme="dark"]{--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.13}
 .sea{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-html{background:var(--bg)}
-.sea{background:var(--bg);inset:0 0 -25vh 0}
-.sea .caus{position:absolute;inset:0;background-image:var(--cx,none);background-size:640px 640px;opacity:var(--caus-op);animation:caus 70s linear infinite}
-.sea .caus.b{background-size:940px 940px;background-position:210px 330px;animation:caus2 95s linear infinite;opacity:calc(var(--caus-op)*.6)}
+/* The whole page is the same water as the preview panel: one flat colour with the caustic web over it, no lighter or darker areas. */
+html{background:var(--mat)}
+.sea{background:var(--mat);inset:0 0 -25vh 0}
+body{background:transparent!important}
+header,header h1,header p,header .spec,.com-head h2,#comNote,#view-edit .ed-wrap>h2,#view-edit .ed-wrap>p,#view-edit .ed-wrap>label,#view-edit .ed-wrap>label *,#view-edit .ed-wrap>h3,#view-edit .ed-wrap>.swap-note,#view-edit .ed-log>li.swap-note,#view-edit .ed-drop .swap-note{color:var(--mat-ink)!important}
+.com-head .seg{background:var(--panel)}
+header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,20,35,.85)}
+.sea .caus{position:absolute;inset:0;background-image:var(--cx,none);background-size:560px 560px;opacity:var(--mat-cx,.55);animation:caus 60s linear infinite}
+.sea .caus.b{background-size:820px 820px;background-position:130px 270px;animation:caus2 85s linear infinite;opacity:var(--mat-cx,.55)}
 @keyframes caus{to{background-position:640px 640px}}
 @keyframes caus2{to{background-position:-730px 1270px}}
 .sea .shark{position:absolute;left:0;width:var(--w);top:var(--y);opacity:var(--shark-op);color:var(--shark);filter:blur(calc(var(--b,0px)*.4));
