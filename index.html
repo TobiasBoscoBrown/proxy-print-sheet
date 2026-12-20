@@ -277,6 +277,9 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .com-checks input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .com-item.is-printed{opacity:.6}
+.com-final{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.com-final img{width:min(220px,70%);border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.com-final figcaption{font-size:.75rem;color:var(--muted)}
 .com-stage{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 2px;padding:10px 14px;border-radius:10px;font-weight:700;color:#fff}
 .com-stage:first-child{margin-top:0}
 .com-stage small{font-weight:500;opacity:.9}
@@ -630,6 +633,7 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 
       <h2>4. Save it</h2>
       <button class="primary" id="swSave" disabled>Save PNG</button>
+      <button type="button" id="swCom" hidden>Save to commissions</button>
       <div class="swap-row">
         <button id="swAdd" disabled>Add to print sheet</button>
         <span class="stepper"><button type="button" id="swMinus" aria-label="Fewer copies">−</button><output id="swCopies">1</output><button type="button" id="swPlus" aria-label="More copies">+</button></span>
@@ -1745,7 +1749,7 @@ bOpts(); showMode(); route();
     if (cv.width !== S.card.naturalWidth || cv.height !== S.card.naturalHeight){ cv.width = S.card.naturalWidth; cv.height = S.card.naturalHeight; }
     compose(g, cv.width, cv.height, true);
     if (S.fit === "extend" && S.artBase && S.extFor !== extKey() + "|" + S.engine) scheduleFit();
-    el("swAdd").disabled = el("swSave").disabled = !S.card;
+    el("swAdd").disabled = el("swSave").disabled = el("swCom").disabled = !S.card;
     el("swName").textContent = S.cardName + (S.artName ? " · art: " + S.artName : "");
   }
   window.__swapDraw = drawPreview;
@@ -1936,6 +1940,7 @@ bOpts(); showMode(); route();
   el("swCardFile").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     S.manaCount = null; S.cardFrame = null; S.nickOk = true; S.token = false; S.keep = null; el("swRealName").value = ""; el("swPrintsWrap").hidden = true;
+    S.com = null; el("swCom").hidden = true;
     await useCard(await readFile(f), f.name.replace(/\.[^.]+$/, ""), "mtg");
   });
 
@@ -2155,6 +2160,22 @@ bOpts(); showMode(); route();
     compose(c.getContext("2d"), c.width, c.height, false);
     try { return c.toDataURL("image/png"); } catch { status("This card image can't be saved. Use Or upload a card image instead."); return null; }
   }
+  // Save the finished card to the Commissions tab (only when the card was opened with Make it).
+  el("swCom").addEventListener("click", async () => {
+    const com = S.com; if (!com || !S.card) return;
+    const c = document.createElement("canvas"); let w = S.card.naturalWidth, h = S.card.naturalHeight;
+    if (w > 1200){ h = Math.round(h * 1200 / w); w = 1200; }
+    c.width = w; c.height = h; compose(c.getContext("2d"), w, h, false);
+    let data; try { data = c.toDataURL("image/jpeg", 0.9).split(",")[1]; } catch { status("This card image can't be saved."); return; }
+    el("swCom").disabled = true; status("Saving to commissions…");
+    try {
+      const r = await fetch("/api/final", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: com.key, data }) });
+      if (!r.ok) throw 0;
+      status(`Saved to commissions as #${com.n}. It shows there once the card is ticked Ready to print.`);
+      window.__comSaved && window.__comSaved(com.key);
+    } catch { status("Couldn't save to commissions. Try again in a moment."); }
+    el("swCom").disabled = false;
+  });
   const fileName = () => ((S.cardName || "card") + (S.artName ? " - " + S.artName : "") + ".png").replace(/[\\/:*?"<>|]+/g, "");
   el("swSave").addEventListener("click", async () => {
     const url = output(); if (!url) return;
@@ -2178,8 +2199,9 @@ bOpts(); showMode(); route();
     render(); setCopies(1);
     status("Added to the print sheet. Pick new art or a new card for the next one.");
   });
-  window.__swapLoad = async ({ card, art, artName, nick }) => {
+  window.__swapLoad = async ({ card, art, artName, nick, com }) => {
     location.hash = "#art";
+    S.com = com || null; el("swCom").hidden = !com; if (com) el("swCom").textContent = `Save to commissions as #${com.n} ${com.card}`;
     if (nick) el("swNickText").value = nick;
     el("swQ").value = card; await findCard();
     if (art){ setSrc(art.includes("/api/ygo-image") ? "ygo" : "file"); await useArt(art, artName, true); }
@@ -2190,7 +2212,7 @@ bOpts(); showMode(); route();
 <script>
 (() => {
   const el = id => document.getElementById(id);
-  let data = null, deck = "spencer", marks = new Set();
+  let data = null, deck = "spencer", marks = new Set(), finals = {};
   const NEW_BADGE = `<svg class="com-new" viewBox="0 0 40 40" role="img" aria-label="New"><title>New</title><path d="M20 2l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 27.4 9.7 33.2l2.4-11.4-8.6-7.9 11.6-1.3z" fill="#ffd1e8" stroke="#e8579b" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="19" r="1.8" fill="#3a2230"/><circle cx="24" cy="19" r="1.8" fill="#3a2230"/><circle cx="16.6" cy="18.4" r=".6" fill="#fff"/><circle cx="24.6" cy="18.4" r=".6" fill="#fff"/><ellipse cx="13" cy="22.5" rx="2" ry="1.2" fill="#ff8fc1"/><ellipse cx="27" cy="22.5" rx="2" ry="1.2" fill="#ff8fc1"/><path d="M18 22.5q2 2 4 0" fill="none" stroke="#3a2230" stroke-width="1.3" stroke-linecap="round"/></svg>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const proxied = location.protocol.startsWith("http") && /vercel\.app$|localhost/.test(location.hostname);
@@ -2221,7 +2243,10 @@ bOpts(); showMode(); route();
       const shown = deck === "spencer" ? ygo(c.ygo) : c.art;
       return `<article class="com-item${marks.has(`${deck}/${i + 1}/printed`) ? " is-printed" : ""}">${i >= 30 ? NEW_BADGE : ""}
         <h3>${String(i + 1).padStart(2, "0")}. ${esc(c.card)} <span>→ ${esc(c.as)}</span></h3>
-        <div class="com-pair"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.card)}"><span class="arrow" aria-hidden="true">→</span><img loading="lazy" src="${esc(shown)}" alt="${esc(c.as)}"></div>
+        ${stage(i) !== "todo" ? (() => { const k = `${deck}/${i + 1}`, mine = finals[k];
+          const src = mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${String(i + 1).padStart(2, "0")}.jpg`;
+          return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)} as ${esc(c.as)}, finished"></a><figcaption>${mine ? "Saved from Art swap" : "Preview"}</figcaption></figure>`; })()
+        : `<div class="com-pair"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.card)}"><span class="arrow" aria-hidden="true">→</span><img loading="lazy" src="${esc(shown)}" alt="${esc(c.as)}"></div>`}
         <p class="com-why">${esc(c.why)}</p>
         <div class="com-checks">${[["ready","Ready to print"],["printed","Printed"]].map(([k,t]) => `<label><input type="checkbox" data-mark="${deck}/${i + 1}/${k}"${marks.has(`${deck}/${i + 1}/${k}`) ? " checked" : ""}> ${t}</label>`).join("")}</div>
         <div class="com-actions"><button type="button" class="small primary" data-make="${i}">Make it</button><a class="btn small" href="${esc(deck === "spencer" ? ygo(c.ygo, true) : c.art)}" download="${esc(String(i + 1).padStart(2, "0") + " " + c.as + " - for " + c.card)}" target="_blank" rel="noopener">Download art</a></div>
@@ -2268,16 +2293,19 @@ bOpts(); showMode(); route();
   el("comGrid").addEventListener("click", e => {
     const b = e.target.closest("[data-make]"); if (!b) return;
     const c = data[deck][+b.dataset.make];
-    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim() });
+    const n = +b.dataset.make + 1;
+    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card } });
   });
   document.querySelectorAll("[data-com]").forEach(b => b.addEventListener("click", () => {
     deck = b.dataset.com; document.querySelectorAll("[data-com]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (data) render(); showUndo();
   }));
+  window.__comSaved = key => { finals[key] = new Date().toISOString(); if (data) render(); };
   window.__comLoad = async () => {
     if (data) return;
     el("comNote").textContent = "Loading…";
+    const f = fetch("/api/final").then(r => r.ok ? r.json() : { saved: {} }).catch(() => ({ saved: {} }));
     const m = fetch("/api/marks").then(r => r.ok ? r.json() : { marks: [] }).catch(() => ({ marks: [] }));
-    try { data = await (await fetch("commissions/data.json")).json(); marks = new Set((await m).marks || []); render(); }
+    try { data = await (await fetch("commissions/data.json")).json(); marks = new Set((await m).marks || []); finals = (await f).saved || {}; render(); }
     catch { el("comNote").textContent = "Couldn't load the commission list."; }
   };
   if (location.hash === "#commissions") window.__comLoad();
