@@ -207,10 +207,9 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid va
 .settings{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
 .settings label{font-weight:600;font-size:.92rem}
 select{font:500 .95rem var(--body);padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0;width:100%}
-.mat{position:relative;isolation:isolate;background-color:var(--mat);background-image:radial-gradient(90% 55% at 30% 0%,rgba(170,225,250,.16),transparent 70%),linear-gradient(180deg,var(--mat),var(--mat-deep));border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mat{position:relative;isolation:isolate;background-color:var(--mat);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
 /* Realistic pool-floor caustics: a web of bright light lines drawn once in JS (see makeCaustics) into --cx, two layers drifting past each other so it shimmers like real water. */
-.mat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:var(--cx,none),var(--cx,none);background-size:560px 560px,820px 820px;background-position:0 0,130px 270px;opacity:var(--mat-cx,.5);animation:cxMat 60s linear infinite;
-  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.55));mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.55))}
+.mat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:var(--cx,none),var(--cx,none);background-size:560px 560px,820px 820px;background-position:0 0,130px 270px;opacity:var(--mat-cx,.5);animation:cxMat 60s linear infinite}
 :root{--mat-cx:.55}
 @keyframes cxMat{to{background-position:560px 560px,-690px 1090px}}
 .mat .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;color:var(--mat-ink)}
@@ -358,9 +357,9 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.13}}
 :root[data-theme="dark"]{--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.13}
 .sea{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.sea{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,#9fd4ec 18%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,#5aa3c4 10%,var(--bg)),var(--bg) 50%,color-mix(in srgb,#1d5f82 14%,var(--bg)))}
-.sea .caus{position:absolute;inset:0;background-image:var(--cx,none);background-size:640px 640px;opacity:var(--caus-op);animation:caus 70s linear infinite;
-  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.45));mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.45))}
+html{background:var(--bg)}
+.sea{background:var(--bg);inset:0 0 -25vh 0}
+.sea .caus{position:absolute;inset:0;background-image:var(--cx,none);background-size:640px 640px;opacity:var(--caus-op);animation:caus 70s linear infinite}
 .sea .caus.b{background-size:940px 940px;background-position:210px 330px;animation:caus2 95s linear infinite;opacity:calc(var(--caus-op)*.6)}
 @keyframes caus{to{background-position:640px 640px}}
 @keyframes caus2{to{background-position:-730px 1270px}}
@@ -2125,7 +2124,8 @@ bOpts(); showMode(); route();
   async function applyFit(){
     if (!S.artBase) return;
     if (S.fit !== "extend" || !S.card){
-      if (S.art !== S.artBase){ S.art = S.artBase; S.extFor = ""; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview(); }
+      S.extFor = "";
+      if (S.art !== S.artBase){ S.art = S.artBase; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview(); }
       return;
     }
     const key = extKey() + "|" + S.engine; if (S.extFor === key) return;
@@ -2178,7 +2178,8 @@ bOpts(); showMode(); route();
     S.fit = "extend"; saveFit(); setFitButtons();
     if (!S.artBase){ status("Pick the art first, then it'll be extended to fit."); return; }
     if (!S.card){ status("Pick the Magic card, then the art will be extended to fit its art box."); return; }
-    applyFit();
+    if (S.art !== S.artBase && S.extFor === extKey() + "|" + S.engine){ status("It's already extended. Drag or resize it, or pick Crop it to undo."); return; }
+    S.extFor = ""; status("Extending the art…"); applyFit();
   });
   el("swArtFile").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (f) useArt(await readFile(f), f.name.replace(/\.[^.]+$/, "")); });
   const drop = el("swSrcFile");
@@ -2318,7 +2319,8 @@ bOpts(); showMode(); route();
   });
   // Commission art versions (FLUX AI, Our AI, Original), shown when a card was opened with Make it.
   function drawVers(){
-    const v = S.com && S.com.vers; el("swVerRow").hidden = !v; if (!v) { el("swVers").innerHTML = ""; return; }
+    el("swVerRow").hidden = true; el("swVers").innerHTML = ""; return; // version picking is turned off
+    const v = S.com && S.com.vers;
     const nn = String(S.com.n).padStart(2, "0");
     el("swVerFor").textContent = `for #${S.com.n} ${S.com.card}`;
     el("swVers").innerHTML = v.opts.map(o => `<button type="button" data-swver="${o}" aria-pressed="${v.chosen === o}" title="Use the ${v.labels[o]} version"><img loading="lazy" src="commissions/ext/v/${nn}-${o}.jpg" alt=""><span>${v.labels[o]}</span></button>`).join("");
