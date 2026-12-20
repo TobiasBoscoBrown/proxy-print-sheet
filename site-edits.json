@@ -54,5 +54,12 @@
     "request": "Photo upload test from Toby's assistant: open the attached photo and write its main color in the change log summary. Do not change anything else on the site.",
     "status": "done",
     "summary": "Photo upload test worked: the attached photo is solid red (RGB 220, 30, 30 / #DC1E1E), and nothing else on the site was changed."
+  },
+  {
+    "id": "mxwf6h827f65",
+    "at": "2026-12-20T22:33:54Z",
+    "request": "Get rid of that weird lighter color, transparent bar that looks highlighted also only change the two cards into one card if it's finished or then I'm actively working on the cards that I have not touched. Need to stay as two cards. For the small background behind art swap and commissions make that p",
+    "status": "done",
+    "summary": "Removed the lighter see-through band behind the page (the oversized moving water layers that rendered as a highlighted strip on iPad), Commissions cards you haven't touched are back to the two-card view (Magic card → new art) while started, ready or printed ones show one card, and the water pattern on the page and the Preview panels (Art swap and others) is now a realistic shimmering pool-light caustic web."
   }
 ]

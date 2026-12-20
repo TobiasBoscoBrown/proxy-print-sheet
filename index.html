@@ -172,7 +172,7 @@ window.__symReady = (async () => {
   --mat:#0e3a57; --mat-deep:#06202f; --mat-ink:#cfe6f1; --caustic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .016' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.6 0 0 0 0 0.82 0 0 0 0 0.94 1.6 0 0 0 -.3'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0.14 0 0 0 0 0.098 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
   --accent:#5bb6dc; --accent-ink:#03121b; --chip:#152a39; color-scheme:dark; --waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='90' viewBox='0 0 360 90'%3E%3Cpath d='M0 22 C40 14 70 30 110 24 S190 12 230 20 S320 30 360 22' fill='none' stroke='%232f7393' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M0 50 C30 44 60 56 100 52 S170 40 210 46 S300 58 360 50' fill='none' stroke='%23265f7a' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M0 76 C50 70 90 82 140 78 S230 68 270 73 S330 80 360 76' fill='none' stroke='%231d4c63' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E"); --wave-op:.3}
 *{box-sizing:border-box}
-body{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,#9fd4ec 22%,transparent),transparent 70%) fixed,linear-gradient(180deg,color-mix(in srgb,#5aa3c4 10%,var(--bg)),var(--bg) 45%,color-mix(in srgb,#1d5f82 16%,var(--bg))) fixed,var(--bg);color:var(--ink);font:16px/1.5 var(--body);position:relative;isolation:isolate;
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);position:relative;isolation:isolate;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 header h1{font:400 clamp(1.7rem,4vw,2.4rem)/1.05 var(--display);margin:0;letter-spacing:.5px;text-wrap:balance}
@@ -207,7 +207,12 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid va
 .settings{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
 .settings label{font-weight:600;font-size:.92rem}
 select{font:500 .95rem var(--body);padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0;width:100%}
-.mat{background-color:var(--mat);background-image:radial-gradient(90% 55% at 30% 0%,rgba(170,225,250,.18),transparent 70%),var(--caustic),linear-gradient(180deg,var(--mat),var(--mat-deep));background-size:auto,320px 320px,auto;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mat{position:relative;isolation:isolate;background-color:var(--mat);background-image:radial-gradient(90% 55% at 30% 0%,rgba(170,225,250,.16),transparent 70%),linear-gradient(180deg,var(--mat),var(--mat-deep));border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+/* Realistic pool-floor caustics: a web of bright light lines drawn once in JS (see makeCaustics) into --cx, two layers drifting past each other so it shimmers like real water. */
+.mat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:var(--cx,none),var(--cx,none);background-size:560px 560px,820px 820px;background-position:0 0,130px 270px;opacity:var(--mat-cx,.5);animation:cxMat 60s linear infinite;
+  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.55));mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.55))}
+:root{--mat-cx:.55}
+@keyframes cxMat{to{background-position:560px 560px,-690px 1090px}}
 .mat .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;color:var(--mat-ink)}
 .mat .count{font:500 .85rem var(--mono)}
 .pages{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
@@ -349,15 +354,16 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 @media (max-width:860px){#view-art .mat{order:-1}#view-art .swap-stage{min-height:0;padding:10px}#view-art .swap-stage canvas{max-height:46vh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Living sea backdrop: drifting caustics, light shafts and slow-swimming sharks behind the panels. */
-:root{--shark:#0b3049;--shark-op:.4;--ray:rgba(220,244,255,.55);--caus-op:.55}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.2}}
-:root[data-theme="dark"]{--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.2}
+:root{--shark:#0b3049;--shark-op:.4;--ray:rgba(220,244,255,.55);--caus-op:.4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.13}}
+:root[data-theme="dark"]{--shark:#3a7aa0;--shark-op:.45;--ray:rgba(140,205,235,.22);--caus-op:.13}
 .sea{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.sea .caus{position:absolute;inset:-400px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .011' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .85 0 0 0 0 .96 0 0 0 0 1 2.2 0 0 0 -.6'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 .05 .55 .05 0 0 .04 .4 .04 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");background-size:400px 400px;opacity:var(--caus-op);mix-blend-mode:soft-light;animation:caus 38s linear infinite;will-change:transform;
-  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.35) 75%,transparent);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.35) 75%,transparent)}
-.sea .caus.b{background-size:560px 560px;animation:caus2 55s linear infinite;opacity:calc(var(--caus-op)*.8);filter:blur(1.5px)}
-@keyframes caus{to{transform:translate(400px,400px)}}
-@keyframes caus2{to{transform:translate(-560px,560px)}}
+.sea{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,#9fd4ec 18%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,#5aa3c4 10%,var(--bg)),var(--bg) 50%,color-mix(in srgb,#1d5f82 14%,var(--bg)))}
+.sea .caus{position:absolute;inset:0;background-image:var(--cx,none);background-size:640px 640px;opacity:var(--caus-op);animation:caus 70s linear infinite;
+  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.45));mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.45))}
+.sea .caus.b{background-size:940px 940px;background-position:210px 330px;animation:caus2 95s linear infinite;opacity:calc(var(--caus-op)*.6)}
+@keyframes caus{to{background-position:640px 640px}}
+@keyframes caus2{to{background-position:-730px 1270px}}
 .sea .shark{position:absolute;left:0;width:var(--w);top:var(--y);opacity:var(--shark-op);color:var(--shark);filter:blur(calc(var(--b,0px)*.4));
   animation:swimR var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
 .sea .shark.l{animation-name:swimL}
@@ -370,10 +376,50 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 @keyframes bobL{from{transform:scaleX(-1) translateY(-10px) rotate(-1.5deg)}to{transform:scaleX(-1) translateY(12px) rotate(1.5deg)}}
 @keyframes tail{from{transform:skewY(-9deg) scaleX(.96)}to{transform:skewY(9deg) scaleX(1.02)}}
 @media (prefers-reduced-motion:reduce){.sea *,.sea .shark svg,.sea .shark .tail{animation:none!important}.sea .shark{transform:translateX(var(--rx,20vw))}.sea .shark.l{--rx:62vw}}
+@media (prefers-reduced-motion:reduce){.mat::before{animation:none}}
 @media print{.sea{display:none}}
 </style>
 
 <div class="sea" aria-hidden="true"><div class="caus"></div><div class="caus b"></div><div class="shark " style="--w:260px;--y:14vh;--t:70s;--d:-12s;--b:0px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/><path d="M68 33.5L61 25C61 29 60 32 58 35Z"/><path d="M74 51L66 59C66 56 65 53 63 50Z"/><path d="M196 44.5C184 49 162 53 130 55C108 55.5 80 52.5 46 47.5L46 45C80 47 116 48.5 146 47C170 46 186 45 196 44.5Z" fill="#fff" opacity=".22"/><path d="M196 42C184 35 166 31 140 30C116 30 98 31 76 33C62 34.5 52 35.5 44 37L44 36C60 33 76 31 96 29.5C104 24 110 14 112 4L140 28C168 29 188 34 198 44Z" fill="#000" opacity=".18"/><g fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".9" stroke-linecap="round"><path d="M164 37C163 40 163 44 164 47"/><path d="M160 37.5C159 40.5 159 44.5 160 47.5"/><path d="M156 38C155 41 155 45 156 48"/><path d="M152 38.5C151 41.5 151 45 152 48"/><path d="M148 39C147 42 147 45.5 148 48"/><path d="M190 47.5C184 49.5 177 49.5 172 48.5"/><path d="M128 40C110 41 80 42 50 42" stroke-opacity=".14"/></g><circle cx="181" cy="39.5" r="1.9" fill="#05121b"/><circle cx="181.6" cy="39" r=".55" fill="#fff" opacity=".7"/></svg></div><div class="shark l" style="--w:150px;--y:58vh;--t:95s;--d:-40s;--b:1.2px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/><path d="M68 33.5L61 25C61 29 60 32 58 35Z"/><path d="M74 51L66 59C66 56 65 53 63 50Z"/><path d="M196 44.5C184 49 162 53 130 55C108 55.5 80 52.5 46 47.5L46 45C80 47 116 48.5 146 47C170 46 186 45 196 44.5Z" fill="#fff" opacity=".22"/><path d="M196 42C184 35 166 31 140 30C116 30 98 31 76 33C62 34.5 52 35.5 44 37L44 36C60 33 76 31 96 29.5C104 24 110 14 112 4L140 28C168 29 188 34 198 44Z" fill="#000" opacity=".18"/><g fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".9" stroke-linecap="round"><path d="M164 37C163 40 163 44 164 47"/><path d="M160 37.5C159 40.5 159 44.5 160 47.5"/><path d="M156 38C155 41 155 45 156 48"/><path d="M152 38.5C151 41.5 151 45 152 48"/><path d="M148 39C147 42 147 45.5 148 48"/><path d="M190 47.5C184 49.5 177 49.5 172 48.5"/><path d="M128 40C110 41 80 42 50 42" stroke-opacity=".14"/></g><circle cx="181" cy="39.5" r="1.9" fill="#05121b"/><circle cx="181.6" cy="39" r=".55" fill="#fff" opacity=".7"/></svg></div><div class="shark " style="--w:90px;--y:78vh;--t:120s;--d:-75s;--b:2px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/><path d="M68 33.5L61 25C61 29 60 32 58 35Z"/><path d="M74 51L66 59C66 56 65 53 63 50Z"/><path d="M196 44.5C184 49 162 53 130 55C108 55.5 80 52.5 46 47.5L46 45C80 47 116 48.5 146 47C170 46 186 45 196 44.5Z" fill="#fff" opacity=".22"/><path d="M196 42C184 35 166 31 140 30C116 30 98 31 76 33C62 34.5 52 35.5 44 37L44 36C60 33 76 31 96 29.5C104 24 110 14 112 4L140 28C168 29 188 34 198 44Z" fill="#000" opacity=".18"/><g fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".9" stroke-linecap="round"><path d="M164 37C163 40 163 44 164 47"/><path d="M160 37.5C159 40.5 159 44.5 160 47.5"/><path d="M156 38C155 41 155 45 156 48"/><path d="M152 38.5C151 41.5 151 45 152 48"/><path d="M148 39C147 42 147 45.5 148 48"/><path d="M190 47.5C184 49.5 177 49.5 172 48.5"/><path d="M128 40C110 41 80 42 50 42" stroke-opacity=".14"/></g><circle cx="181" cy="39.5" r="1.9" fill="#05121b"/><circle cx="181.6" cy="39" r=".55" fill="#fff" opacity=".7"/></svg></div><div class="shark l" style="--w:340px;--y:34vh;--t:85s;--d:-60s;--b:.4px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/><path d="M68 33.5L61 25C61 29 60 32 58 35Z"/><path d="M74 51L66 59C66 56 65 53 63 50Z"/><path d="M196 44.5C184 49 162 53 130 55C108 55.5 80 52.5 46 47.5L46 45C80 47 116 48.5 146 47C170 46 186 45 196 44.5Z" fill="#fff" opacity=".22"/><path d="M196 42C184 35 166 31 140 30C116 30 98 31 76 33C62 34.5 52 35.5 44 37L44 36C60 33 76 31 96 29.5C104 24 110 14 112 4L140 28C168 29 188 34 198 44Z" fill="#000" opacity=".18"/><g fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".9" stroke-linecap="round"><path d="M164 37C163 40 163 44 164 47"/><path d="M160 37.5C159 40.5 159 44.5 160 47.5"/><path d="M156 38C155 41 155 45 156 48"/><path d="M152 38.5C151 41.5 151 45 152 48"/><path d="M148 39C147 42 147 45.5 148 48"/><path d="M190 47.5C184 49.5 177 49.5 172 48.5"/><path d="M128 40C110 41 80 42 50 42" stroke-opacity=".14"/></g><circle cx="181" cy="39.5" r="1.9" fill="#05121b"/><circle cx="181.6" cy="39" r=".55" fill="#fff" opacity=".7"/></svg></div></div>
+<script>
+/* makeCaustics: draws a seamless 512px tile of underwater light caustics (a warped Voronoi web, the same shape sunlight makes on a pool floor) and hands it to CSS as --cx. */
+(function makeCaustics(){
+  try {
+    const N = 512, G = 7, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d"), img = g.createImageData(N, N), d = img.data;
+    let seed = 1337; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const net = (cells, jitter) => { const pts = []; for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) pts.push([(x + .5 + (rnd() - .5) * jitter) / cells, (y + .5 + (rnd() - .5) * jitter) / cells]); return pts; };
+    const A = net(G, .9), B = net(G + 4, .9), TAU = Math.PI * 2;
+    // distance from a point to the nearest cell edge (F2 - F1), with wrap-around so the tile repeats seamlessly
+    const edge = (pts, cells, u, v) => {
+      const cx = Math.floor(u * cells), cy = Math.floor(v * cells); let f1 = 9, f2 = 9;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const gx = (cx + i + cells) % cells, gy = (cy + j + cells) % cells, p = pts[gy * cells + gx];
+        let dx = p[0] + Math.floor((cx + i) / cells) - u, dy = p[1] + Math.floor((cy + j) / cells) - v;
+        const dd = dx * dx + dy * dy; if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd;
+      }
+      return (Math.sqrt(f2) - Math.sqrt(f1)) * cells;
+    };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u0 = x / N, v0 = y / N;
+      // gentle periodic warp so the cells look rounded and liquid, not geometric
+      const u = u0 + .018 * Math.sin(TAU * (v0 * 2 + .3)) + .009 * Math.sin(TAU * (v0 * 5 + u0 * 3)),
+            v = v0 + .018 * Math.sin(TAU * (u0 * 2 + .7)) + .009 * Math.sin(TAU * (u0 * 4 - v0 * 3));
+      const ua = ((u % 1) + 1) % 1, va = ((v % 1) + 1) % 1;
+      const e1 = edge(A, G, ua, va), e2 = edge(B, G + 4, (ua + .37) % 1, (va + .11) % 1);
+      const l1 = Math.exp(-e1 / .055), l2 = Math.exp(-e2 / .045);
+      let a = Math.min(1, l1 * .95 + l2 * .45 + l1 * l2 * .8);
+      a = Math.pow(a, 1.35);
+      const k = (y * N + x) * 4; d[k] = 225; d[k + 1] = 246; d[k + 2] = 255; d[k + 3] = Math.round(a * 255);
+    }
+    g.putImageData(img, 0, 0);
+    // soften very slightly so the lines glow like refracted light
+    const o = document.createElement("canvas"); o.width = o.height = N; const og = o.getContext("2d");
+    og.filter = "blur(.8px)"; for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) og.drawImage(c, dx, dy);
+    o.toBlob(b => { if (b) document.documentElement.style.setProperty("--cx", `url("${URL.createObjectURL(b)}")`); });
+  } catch (e) {}
+})();
+</script>
 <div class="wrap">
   <header>
     <h1>Proxy Print Sheet</h1>
@@ -2329,8 +2375,8 @@ bOpts(); showMode(); route();
     el("comGrid").style.display = "";
     const list = data[deck], grid = el("comGrid");
     el("comNote").textContent = deck === "spencer"
-      ? `Spencer's ${list.length} cards, each shown as it is right now. Make it opens Art swap with that card loaded, where you can also pick the art version.`
-      : `Alex's ${list.length} cards, each shown as it is right now. Make it opens Art swap with that card and art loaded.`;
+      ? `Spencer's ${list.length} cards. Untouched ones show the Magic card and the Yu-Gi-Oh! card it becomes; ones you've started or finished show one card as it is now. Make it opens Art swap with that card loaded, where you can also pick the art version.`
+      : `Alex's ${list.length} cards. Untouched ones show the Magic card and the JoJo art it gets; ones you've started or finished show one card as it is now. Make it opens Art swap with that card and art loaded.`;
     const stage = i => marks.has(`${deck}/${i + 1}/printed`) ? "printed" : marks.has(`${deck}/${i + 1}/ready`) ? "ready" : "todo";
     const STAGES = [["todo", "Needs work", "art still to make"], ["ready", "Ready to print", "art done, not printed yet"], ["printed", "Printed", "all done"]];
     const card = (c, i) => {
@@ -2338,6 +2384,10 @@ bOpts(); showMode(); route();
         <h3>${String(i + 1).padStart(2, "0")}. ${esc(c.card)}</h3>
         ${(() => { const k = `${deck}/${i + 1}`, mine = finals[k];
           const ch = deck === "spencer" ? chosen(i + 1) : null;
+          // Untouched cards (still in Needs work, nothing saved from Art swap, no art version picked) keep the two-card view: the Magic card and the art it gets.
+          const touched = stage(i) !== "todo" || mine || (deck === "spencer" && vers[i + 1] && vers[i + 1].opts.some(o => marks.has(`spencer/${i + 1}/ver-${o}`)));
+          if (!touched){ const shown = deck === "spencer" ? ygo(c.ygo) : c.art;
+            return `<div class="com-pair"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.card)}"><span class="arrow" aria-hidden="true">→</span><img loading="lazy" src="${esc(shown)}" alt="${esc(c.as)}"></div>`; }
           const src = mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${String(i + 1).padStart(2, "0")}${ch ? "-" + ch : ""}.jpg`;
           return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)}, current version"></a><figcaption>${mine ? "Saved from Art swap" : "Current version"}</figcaption></figure>`; })()}
         <p class="com-why">${esc(c.why)}</p>
