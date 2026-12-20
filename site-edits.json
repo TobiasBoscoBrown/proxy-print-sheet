@@ -26,5 +26,12 @@
     "request": "Make all pats of the website a calm ocean blue light blue dark blue theme that is cohesive with some patterns ocean theme more realistic than cartoon",
     "status": "done",
     "summary": "Retuned the whole site to a calm light-to-deep ocean blue palette in light and dark mode, with softer swell lines in the background and a subtle, realistic water-caustic texture on the preview panels."
+  },
+  {
+    "id": "mxwe04rv3a7f",
+    "at": "2026-12-20T22:00:00Z",
+    "request": "It looks good make the water more realistic and add sharks to the main background",
+    "status": "done",
+    "summary": "Made the page background look more like real water, with slowly drifting light patterns and soft sunbeams, faded the old line waves, and added four shark silhouettes swimming slowly behind the panels at different depths (they stay still for people who turn off motion)."
   }
 ]

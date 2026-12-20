@@ -174,7 +174,7 @@ window.__symReady = (async () => {
 *{box-sizing:border-box}
 body{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,#9fd4ec 22%,transparent),transparent 70%) fixed,linear-gradient(180deg,color-mix(in srgb,#5aa3c4 10%,var(--bg)),var(--bg) 45%,color-mix(in srgb,#1d5f82 16%,var(--bg))) fixed,var(--bg);color:var(--ink);font:16px/1.5 var(--body);position:relative;isolation:isolate;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--waves);background-size:360px 90px;opacity:var(--wave-op)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--waves);background-size:360px 90px;opacity:calc(var(--wave-op)*.25)}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 header h1{font:400 clamp(1.7rem,4vw,2.4rem)/1.05 var(--display);margin:0;letter-spacing:.5px;text-wrap:balance}
 header p{margin:6px 0 0;color:var(--muted);max-width:62ch}
@@ -338,8 +338,37 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .swap-arts.prints button{aspect-ratio:63/88}
 @media (max-width:860px){#view-art .mat{order:-1}#view-art .swap-stage{min-height:0;padding:10px}#view-art .swap-stage canvas{max-height:46vh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Living sea backdrop: drifting caustics, light shafts and slow-swimming sharks behind the panels. */
+:root{--shark:#0d3550;--shark-op:.2;--ray:rgba(220,244,255,.55);--caus-op:.55}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shark:#2c6383;--shark-op:.26;--ray:rgba(140,205,235,.22);--caus-op:.2}}
+:root[data-theme="dark"]{--shark:#2c6383;--shark-op:.26;--ray:rgba(140,205,235,.22);--caus-op:.2}
+.sea{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sea .caus{position:absolute;inset:-400px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .011' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .85 0 0 0 0 .96 0 0 0 0 1 2.2 0 0 0 -.6'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 .05 .55 .05 0 0 .04 .4 .04 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");background-size:400px 400px;opacity:var(--caus-op);mix-blend-mode:soft-light;animation:caus 38s linear infinite;will-change:transform;
+  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.35) 75%,transparent);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.35) 75%,transparent)}
+.sea .caus.b{background-size:560px 560px;animation:caus2 55s linear infinite;opacity:calc(var(--caus-op)*.8);filter:blur(1.5px)}
+@keyframes caus{to{transform:translate(400px,400px)}}
+@keyframes caus2{to{transform:translate(-560px,560px)}}
+.sea .rays{position:absolute;left:-20%;right:-20%;top:-10%;height:85%;transform-origin:50% 0;
+  background:repeating-linear-gradient(100deg,transparent 0 60px,var(--ray) 85px,transparent 120px,transparent 190px,var(--ray) 205px,transparent 230px,transparent 330px);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 92%);mask-image:linear-gradient(180deg,#000,transparent 92%);
+  opacity:.35;filter:blur(14px);mix-blend-mode:soft-light;animation:rays 18s ease-in-out infinite alternate}
+@keyframes rays{0%{transform:skewX(-8deg) translateX(-3%)}100%{transform:skewX(6deg) translateX(3%);opacity:.22}}
+.sea .shark{position:absolute;left:0;width:var(--w);top:var(--y);opacity:var(--shark-op);color:var(--shark);filter:blur(var(--b,0px));
+  animation:swimR var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
+.sea .shark.l{animation-name:swimL}
+.sea .shark svg{display:block;width:100%;height:auto;fill:currentColor;animation:bob calc(var(--t)/9) ease-in-out infinite alternate}
+.sea .shark.l svg{transform:scaleX(-1);animation-name:bobL}
+.sea .shark .tail{transform-origin:34px 41px;animation:tail 1.6s ease-in-out infinite alternate}
+@keyframes swimR{from{transform:translateX(calc(-1 * var(--w) - 40px))}to{transform:translateX(calc(100vw + 40px))}}
+@keyframes swimL{from{transform:translateX(calc(100vw + 40px))}to{transform:translateX(calc(-1 * var(--w) - 40px))}}
+@keyframes bob{from{transform:translateY(-10px) rotate(-1.5deg)}to{transform:translateY(12px) rotate(1.5deg)}}
+@keyframes bobL{from{transform:scaleX(-1) translateY(-10px) rotate(-1.5deg)}to{transform:scaleX(-1) translateY(12px) rotate(1.5deg)}}
+@keyframes tail{from{transform:skewY(-9deg) scaleX(.96)}to{transform:skewY(9deg) scaleX(1.02)}}
+@media (prefers-reduced-motion:reduce){.sea *,.sea .shark svg,.sea .shark .tail{animation:none!important}.sea .shark{transform:translateX(var(--rx,20vw))}.sea .shark.l{--rx:62vw}}
+@media print{.sea{display:none}}
 </style>
 
+<div class="sea" aria-hidden="true"><div class="caus"></div><div class="caus b"></div><div class="rays"></div><div class="shark " style="--w:260px;--y:14vh;--t:70s;--d:-12s;--b:0px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/></svg></div><div class="shark l" style="--w:150px;--y:58vh;--t:95s;--d:-40s;--b:1.2px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/></svg></div><div class="shark " style="--w:90px;--y:78vh;--t:120s;--d:-75s;--b:2px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/></svg></div><div class="shark l" style="--w:340px;--y:34vh;--t:85s;--d:-60s;--b:.4px"><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M198 44C188 34 168 29 140 28L112 4C110 14 104 24 96 29C76 31 60 33 42 36L42 48C60 51 80 54 104 56L90 74C104 68 116 60 128 56C160 56 184 52 198 44Z"/><path class="tail" d="M48 36L31 37.5L8 13C14 25 19 33 23 41C19 48 14 56 11 66L31 46L48 49Z"/><path d="M116 55L112 64L122 56Z" opacity=".9"/></svg></div></div>
 <div class="wrap">
   <header>
     <h1>Proxy Print Sheet</h1>
