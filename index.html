@@ -2158,11 +2158,13 @@ bOpts(); showMode(); route();
   function extKey(){ return S.artName + "|" + boxAspect().toFixed(3); }
   function scheduleFit(){ clearTimeout(extTimer); extTimer = setTimeout(applyFit, 450); }
   async function precomputed(a){
-    if (S.com && S.com.verFile){ if (Math.abs(S.com.aspect / a - 1) <= .02){ try { return await loadImage(S.com.verFile, false); } catch {} } }
+    // A saved version is used whenever it's roughly the right shape; any small difference is cropped when it's drawn.
+    // (Card frames like planeswalkers have a different art box, so an exact match was too strict.)
+    if (S.com && S.com.verFile){ if (Math.abs(S.com.aspect / a - 1) <= .3){ try { return await loadImage(S.com.verFile, false); } catch {} } }
     if (!S.artYgo) return null;
     if (!extIdx){ try { extIdx = await fetch("commissions/ext/index.json").then(r => r.ok ? r.json() : {}); } catch { extIdx = {}; } }
     const e = extIdx[S.artYgo];
-    if (!e || Math.abs(e.aspect / a - 1) > .02) return null;
+    if (!e || Math.abs(e.aspect / a - 1) > .3) return null;
     try { return await loadImage("commissions/ext/" + S.artYgo + ".jpg", false); } catch { return null; }
   }
   // Which AI made the extended art: "auto" (saved, then FLUX, then in-browser), or one picked by hand.
