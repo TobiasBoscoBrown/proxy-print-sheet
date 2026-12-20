@@ -61,5 +61,12 @@
     "request": "Get rid of that weird lighter color, transparent bar that looks highlighted also only change the two cards into one card if it's finished or then I'm actively working on the cards that I have not touched. Need to stay as two cards. For the small background behind art swap and commissions make that p",
     "status": "done",
     "summary": "Removed the lighter see-through band behind the page (the oversized moving water layers that rendered as a highlighted strip on iPad), Commissions cards you haven't touched are back to the two-card view (Magic card → new art) while started, ready or printed ones show one card, and the water pattern on the page and the Preview panels (Art swap and others) is now a realistic shimmering pool-light caustic web."
+  },
+  {
+    "id": "mxwh4pkr9882",
+    "at": "2026-12-20T23:26:59Z",
+    "request": "Make the smaller banners on the art, commission pages and things like that the small banner don’t have it be moving and make it realistic water, not the same as the regular background",
+    "status": "done",
+    "summary": "The small Preview panels (on Print sheet, Card assets and Art swap; Commissions has none) no longer move and now show their own still, realistic pool water, sunlit turquoise at the top fading to deep blue with a fine light web and soft light shafts, different from the moving page background."
   }
 ]

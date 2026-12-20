@@ -208,10 +208,8 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid va
 .settings label{font-weight:600;font-size:.92rem}
 select{font:500 .95rem var(--body);padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0;width:100%}
 .mat{position:relative;isolation:isolate;background-color:var(--mat);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-/* Realistic pool-floor caustics: a web of bright light lines drawn once in JS (see makeCaustics) into --cx, two layers drifting past each other so it shimmers like real water. */
-.mat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:var(--cx,none),var(--cx,none);background-size:560px 560px,820px 820px;background-position:0 0,130px 270px;opacity:var(--mat-cx,.5);animation:cxMat 60s linear infinite}
-:root{--mat-cx:.55}
-@keyframes cxMat{to{background-position:560px 560px,-690px 1090px}}
+/* The small Preview panels are their own still water: a photo-like look down into a sunlit pool (light at the surface, deep blue below, a fine caustic web and soft light shafts), drawn once in JS (see makeStillWater) into --wx. Nothing moves. */
+.mat{background:var(--wx,linear-gradient(180deg,#2b8fae 0%,#145a7c 45%,#08283f 100%)) center/cover no-repeat,#0b3550;box-shadow:inset 0 0 0 1px rgba(160,220,240,.18),inset 0 18px 40px -20px rgba(220,250,255,.35),0 6px 22px rgba(0,0,0,.25)}
 .mat .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;color:var(--mat-ink)}
 .mat .count{font:500 .85rem var(--mono)}
 .pages{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
@@ -383,7 +381,6 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
 @keyframes bobL{from{transform:scaleX(-1) translateY(-10px) rotate(-1.5deg)}to{transform:scaleX(-1) translateY(12px) rotate(1.5deg)}}
 @keyframes tail{from{transform:skewY(-9deg) scaleX(.96)}to{transform:skewY(9deg) scaleX(1.02)}}
 @media (prefers-reduced-motion:reduce){.sea *,.sea .shark svg,.sea .shark .tail{animation:none!important}.sea .shark{transform:translateX(var(--rx,20vw))}.sea .shark.l{--rx:62vw}}
-@media (prefers-reduced-motion:reduce){.mat::before{animation:none}}
 @media print{.sea{display:none}}
 </style>
 
@@ -424,6 +421,56 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
     const o = document.createElement("canvas"); o.width = o.height = N; const og = o.getContext("2d");
     og.filter = "blur(.8px)"; for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) og.drawImage(c, dx, dy);
     o.toBlob(b => { if (b) document.documentElement.style.setProperty("--cx", `url("${URL.createObjectURL(b)}")`); });
+  } catch (e) {}
+})();
+</script>
+<script>
+/* makeStillWater: a single still frame of realistic pool water for the small Preview panels, different from the page's moving caustic tile. */
+(function makeStillWater(){
+  try {
+    const W = 900, H = 640, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"), img = g.createImageData(W, H), d = img.data, TAU = Math.PI * 2;
+    let seed = 90210; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const net = (cells, j) => { const p = []; for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) p.push([(x + .5 + (rnd() - .5) * j) / cells, (y + .5 + (rnd() - .5) * j) / cells]); return p; };
+    const edge = (pts, cells, u, v) => {
+      const cx = Math.floor(u * cells), cy = Math.floor(v * cells); let f1 = 9, f2 = 9;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const gx = ((cx + i) % cells + cells) % cells, gy = ((cy + j) % cells + cells) % cells, p = pts[gy * cells + gx];
+        const dx = p[0] + Math.floor((cx + i) / cells) - u, dy = p[1] + Math.floor((cy + j) / cells) - v, dd = dx * dx + dy * dy;
+        if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd;
+      }
+      return (Math.sqrt(f2) - Math.sqrt(f1)) * cells;
+    };
+    const A = net(13, .95), B = net(19, .95);
+    // a few soft light shafts slanting down from the surface
+    const rays = []; for (let i = 0; i < 7; i++) rays.push([rnd() * 1.3 - .15, .025 + rnd() * .06, .35 + rnd() * .65]);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u0 = x / H, v0 = y / H, depth = y / H;
+      // low-frequency swell so the colour isn't flat
+      const swell = .5 + .25 * Math.sin(TAU * (u0 * .7 + v0 * .4) + 1.3) + .25 * Math.sin(TAU * (u0 * 1.6 - v0 * 1.1) + .4);
+      const u = u0 + .03 * Math.sin(TAU * (v0 * 1.7 + .2)) + .012 * Math.sin(TAU * (v0 * 4.3 + u0 * 2.9)),
+            v = v0 + .03 * Math.sin(TAU * (u0 * 1.4 + .6)) + .012 * Math.sin(TAU * (u0 * 3.7 - v0 * 3.1));
+      const ua = ((u % 1) + 1) % 1, va = ((v % 1) + 1) % 1;
+      const e1 = edge(A, 13, ua, va), e2 = edge(B, 19, (ua + .41) % 1, (va + .23) % 1);
+      let cs = Math.min(1, Math.exp(-e1 / .05) * .9 + Math.exp(-e2 / .04) * .4 + Math.exp(-e1 / .05) * Math.exp(-e2 / .04) * .7);
+      cs = Math.pow(cs, 1.5) * (1 - depth * .75);
+      let ray = 0; for (const [x0, w, k] of rays) { const rx = x0 + v0 * .28; const dd = (x / W - rx) / w; ray += k * Math.exp(-dd * dd); }
+      ray *= Math.pow(1 - depth, 1.6) * .22;
+      // shallow sunlit turquoise at the top fading to deep navy at the bottom
+      const t = Math.pow(depth, .85);
+      let r = lerp(46, 6, t), gr = lerp(150, 38, t), b = lerp(178, 66, t);
+      r += (swell - .5) * 10; gr += (swell - .5) * 16; b += (swell - .5) * 18;
+      const L = cs * 120 + ray * 255;
+      r += L * .78; gr += L * .95; b += L;
+      // vignette toward the edges, like looking through the water
+      const vx = (x / W - .5) * 2, vy = (y / H - .45) * 2, vg = 1 - .28 * Math.min(1, (vx * vx + vy * vy) * .55);
+      const k = (y * W + x) * 4; d[k] = Math.min(255, r * vg); d[k + 1] = Math.min(255, gr * vg); d[k + 2] = Math.min(255, b * vg); d[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const o = document.createElement("canvas"); o.width = W; o.height = H; const og = o.getContext("2d");
+    og.filter = "blur(.7px)"; og.drawImage(c, 0, 0);
+    o.toBlob(b => { if (b) document.documentElement.style.setProperty("--wx", `url("${URL.createObjectURL(b)}")`); }, "image/jpeg", .9);
   } catch (e) {}
 })();
 </script>
