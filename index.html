@@ -280,6 +280,13 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-item.is-printed{opacity:.6}
 .ed-wrap{max-width:720px}
 .ed-l{display:block;font-weight:600;margin:12px 0 4px}
+.ed-drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:10px;padding:10px 12px}
+.ed-drop.over{border-color:var(--accent)}
+.ed-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ed-thumbs:empty{display:none}
+.ed-thumbs figure{position:relative;margin:0}
+.ed-thumbs img{height:72px;width:auto;max-width:120px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line)}
+.ed-thumbs button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:.8rem;line-height:1}
 #view-edit input,#view-edit textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff);color:inherit}
 .ed-log{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .ed-log li.ed-i{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel,#fff);display:flex;gap:10px;align-items:flex-start}
@@ -624,6 +631,11 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
         <div class="swap-row"><input type="range" id="swZoom" min="0.2" max="4" step="0.01" value="1"><button type="button" class="small" id="swCenter">Reset</button></div>
         <p class="swap-note">Drag the art on the card to move it. Scroll or pinch to resize.</p>
       </div>
+      <div class="field" id="swVerRow" hidden>
+        <label>Art version <span id="swVerFor" style="font-weight:500;color:var(--muted)"></span></label>
+        <div class="com-vers" role="group" aria-label="Art version" id="swVers"></div>
+        <p class="swap-note">Pick which version this commission card uses. It's saved for everyone and the Commissions tab follows it.</p>
+      </div>
       <div class="field">
         <label>When the art is a different shape than the box</label>
         <span class="seg" role="group" aria-label="Art fit" style="align-self:flex-start"><button type="button" id="swFitCrop" aria-pressed="true">Crop it</button><button type="button" id="swFitExt" aria-pressed="false">Extend it with AI</button></span>
@@ -701,6 +713,13 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
       <input id="edPass" type="password" autocomplete="current-password" placeholder="Ask Toby for it">
       <label class="ed-l" for="edText">What should change?</label>
       <textarea id="edText" rows="5" maxlength="1500" placeholder="Like: on the Commissions tab, make the Printed banner purple"></textarea>
+      <label class="ed-l">Pictures <span style="font-weight:400;color:var(--muted)">(optional, up to 4)</span></label>
+      <div class="ed-drop" id="edDrop">
+        <label class="btn small" for="edFile">Add pictures</label>
+        <input id="edFile" type="file" accept="image/*" multiple hidden>
+        <span class="swap-note">Screenshots or photos that show what you mean. You can also drop or paste them here.</span>
+      </div>
+      <div class="ed-thumbs" id="edThumbs"></div>
       <div class="swap-row" style="margin-top:10px"><button class="primary" id="edSend">Send to Claude</button><span class="swap-note" id="edStatus" role="status"></span></div>
       <h3 style="margin:26px 0 8px">Recent changes</h3>
       <ol class="ed-log" id="edLog"><li class="swap-note">Loading…</li></ol>
@@ -1991,7 +2010,7 @@ bOpts(); showMode(); route();
   el("swCardFile").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     S.manaCount = null; S.cardFrame = null; S.nickOk = true; S.token = false; S.keep = null; el("swRealName").value = ""; el("swPrintsWrap").hidden = true;
-    S.com = null; el("swCom").hidden = true;
+    S.com = null; el("swCom").hidden = true; el("swVerRow").hidden = true;
     await useCard(await readFile(f), f.name.replace(/\.[^.]+$/, ""), "mtg");
   });
 
@@ -2251,9 +2270,29 @@ bOpts(); showMode(); route();
     render(); setCopies(1);
     status("Added to the print sheet. Pick new art or a new card for the next one.");
   });
+  // Commission art versions (FLUX AI, Our AI, Original), shown when a card was opened with Make it.
+  function drawVers(){
+    const v = S.com && S.com.vers; el("swVerRow").hidden = !v; if (!v) { el("swVers").innerHTML = ""; return; }
+    const nn = String(S.com.n).padStart(2, "0");
+    el("swVerFor").textContent = `for #${S.com.n} ${S.com.card}`;
+    el("swVers").innerHTML = v.opts.map(o => `<button type="button" data-swver="${o}" aria-pressed="${v.chosen === o}" title="Use the ${v.labels[o]} version"><img loading="lazy" src="commissions/ext/v/${nn}-${o}.jpg" alt=""><span>${v.labels[o]}</span></button>`).join("");
+  }
+  el("swVers").addEventListener("click", async e => {
+    const b = e.target.closest("[data-swver]"); if (!b || !S.com || !S.com.vers) return;
+    const o = b.dataset.swver, v = S.com.vers; if (v.chosen === o) return;
+    const prev = v.chosen; v.chosen = o; drawVers();
+    const ok = window.__comSetVer ? await window.__comSetVer(S.com.n, o) : false;
+    if (!ok){ v.chosen = prev; drawVers(); status("Couldn't save the art version. Try again in a moment."); return; }
+    S.com.verFile = `commissions/ext/v/${String(S.com.n).padStart(2, "0")}-${o}.jpg`;
+    if (S.engine === "flux" || S.engine === "lama"){ S.engine = "saved"; try { localStorage.setItem("swEngine", "saved"); } catch {} }
+    S.fit = "extend"; S.extFor = ""; setFitButtons();
+    status("Using the " + v.labels[o] + " version.");
+    if (S.artBase && S.card) applyFit();
+  });
   window.__swapLoad = async ({ card, art, artName, nick, com }) => {
     location.hash = "#art";
     S.com = com || null; el("swCom").hidden = !com; if (com) el("swCom").textContent = `Save to commissions as #${com.n} ${com.card}`;
+    drawVers();
     if (nick) el("swNickText").value = nick;
     el("swQ").value = card; await findCard();
     if (art){ setSrc(art.includes("/api/ygo-image") ? "ygo" : "file"); await useArt(art, artName, true); }
@@ -2290,21 +2329,18 @@ bOpts(); showMode(); route();
     el("comGrid").style.display = "";
     const list = data[deck], grid = el("comGrid");
     el("comNote").textContent = deck === "spencer"
-      ? `Spencer's ${list.length}: each Magic card and the Yu-Gi-Oh! card it becomes. Make it opens Art swap with that card and art loaded.`
-      : `Alex's ${list.length}: each Magic card and the JoJo art it gets. Make it opens Art swap with that card and art loaded.`;
+      ? `Spencer's ${list.length} cards, each shown as it is right now. Make it opens Art swap with that card loaded, where you can also pick the art version.`
+      : `Alex's ${list.length} cards, each shown as it is right now. Make it opens Art swap with that card and art loaded.`;
     const stage = i => marks.has(`${deck}/${i + 1}/printed`) ? "printed" : marks.has(`${deck}/${i + 1}/ready`) ? "ready" : "todo";
     const STAGES = [["todo", "Needs work", "art still to make"], ["ready", "Ready to print", "art done, not printed yet"], ["printed", "Printed", "all done"]];
     const card = (c, i) => {
-      const shown = deck === "spencer" ? ygo(c.ygo) : c.art;
       return `<article class="com-item${marks.has(`${deck}/${i + 1}/printed`) ? " is-printed" : ""}">${i >= 30 ? NEW_BADGE : ""}
-        <h3>${String(i + 1).padStart(2, "0")}. ${esc(c.card)} <span>→ ${esc(c.as)}</span></h3>
-        ${stage(i) !== "todo" ? (() => { const k = `${deck}/${i + 1}`, mine = finals[k];
+        <h3>${String(i + 1).padStart(2, "0")}. ${esc(c.card)}</h3>
+        ${(() => { const k = `${deck}/${i + 1}`, mine = finals[k];
           const ch = deck === "spencer" ? chosen(i + 1) : null;
           const src = mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${String(i + 1).padStart(2, "0")}${ch ? "-" + ch : ""}.jpg`;
-          return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)} as ${esc(c.as)}, finished"></a><figcaption>${mine ? "Saved from Art swap" : "Preview"}</figcaption></figure>`; })()
-        : `<div class="com-pair"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.card)}"><span class="arrow" aria-hidden="true">→</span><img loading="lazy" src="${esc(shown)}" alt="${esc(c.as)}"></div>`}
+          return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)}, current version"></a><figcaption>${mine ? "Saved from Art swap" : "Current version"}</figcaption></figure>`; })()}
         <p class="com-why">${esc(c.why)}</p>
-        ${deck === "spencer" && vers[i + 1] && vers[i + 1].opts.length > 1 ? `<div class="com-vers" role="group" aria-label="Art version">${vers[i + 1].opts.map(o => `<button type="button" data-ver="${i + 1}|${o}" aria-pressed="${chosen(i + 1) === o}" title="Use the ${VLABEL[o]} version"><img loading="lazy" src="commissions/ext/v/${nn(i + 1)}-${o}.jpg" alt=""><span>${VLABEL[o]}</span></button>`).join("")}</div>` : ""}
         <div class="com-checks">${[["ready","Ready to print"],["printed","Printed"]].map(([k,t]) => `<label><input type="checkbox" data-mark="${deck}/${i + 1}/${k}"${marks.has(`${deck}/${i + 1}/${k}`) ? " checked" : ""}> ${t}</label>`).join("")}</div>
         <div class="com-actions"><button type="button" class="small primary" data-make="${i}">Make it</button><a class="btn small" href="${esc(deck === "spencer" ? ygo(c.ygo, true) : c.art)}" download="${esc(String(i + 1).padStart(2, "0") + " " + c.as + " - for " + c.card)}" target="_blank" rel="noopener">Download art</a></div>
       </article>`;
@@ -2342,11 +2378,12 @@ bOpts(); showMode(); route();
     for (const o of vers[n].opts){ const k = `spencer/${n}/ver-${o}`, want = o === v && v !== vers[n].default; if (marks.has(k) !== want) ok = (await setMark(k, want)) && ok; }
     return ok;
   }
-  el("comGrid").addEventListener("click", async e => {
-    const b = e.target.closest("[data-ver]"); if (!b) return;
-    const [n, v] = b.dataset.ver.split("|"), prev = chosen(n); if (prev === v) return;
-    if (await setVersion(n, v)){ undoStack.push({ ver: true, n, prev, deck: "spencer" }); if (undoStack.length > 50) undoStack.shift(); showUndo(); }
-  });
+  // The art version (FLUX AI, Our AI, Original) is picked in Art swap; it saves here.
+  window.__comSetVer = async (n, v) => {
+    if (!vers[n]) return false; const prev = chosen(n); if (prev === v) return true;
+    if (await setVersion(n, v)){ undoStack.push({ ver: true, n, prev, deck: "spencer" }); if (undoStack.length > 50) undoStack.shift(); showUndo(); return true; }
+    return false;
+  };
   async function undoMark(){
     const last = undoStack.pop(); if (!last) return;
     if (last.ver){ if (!(await setVersion(last.n, last.prev))) undoStack.push(last); showUndo(); return; }
@@ -2364,7 +2401,8 @@ bOpts(); showMode(); route();
     const c = data[deck][+b.dataset.make];
     const n = +b.dataset.make + 1;
     const ch = deck === "spencer" ? chosen(n) : null;
-    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card, verFile: ch ? `commissions/ext/v/${nn(n)}-${ch}.jpg` : null, aspect: ch ? vers[n].aspect : null } });
+    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card, verFile: ch ? `commissions/ext/v/${nn(n)}-${ch}.jpg` : null, aspect: ch ? vers[n].aspect : null,
+      vers: ch && vers[n].opts.length > 1 ? { opts: vers[n].opts.slice(), chosen: ch, labels: VLABEL } : null } });
   });
   document.querySelectorAll("[data-com]").forEach(b => b.addEventListener("click", () => {
     deck = b.dataset.com; document.querySelectorAll("[data-com]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (data) render(); showUndo();
@@ -2413,9 +2451,45 @@ bOpts(); showMode(); route();
       status("Sent. Claude is working on it."); load(); return j;
     } catch { status("That didn't go through. Check your connection."); return null; }
   }
+  // Pictures: shrunk in the browser to a JPEG (longest side 1600px) before sending.
+  let photos = [];
+  const drawThumbs = () => { el("edThumbs").innerHTML = photos.map((p, i) => `<figure><img src="data:image/jpeg;base64,${p}" alt="Picture ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove picture ${i + 1}">✕</button></figure>`).join(""); };
+  async function shrink(file){
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+      for (const [side, q] of [[1600, .85], [1200, .8], [900, .75]]){
+        const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        const b64 = c.toDataURL("image/jpeg", q).split(",")[1];
+        if (b64.length * 3 / 4 < 750 * 1024) return b64;
+      }
+      return null;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function addFiles(files){
+    const imgs = [...files].filter(f => f.type.startsWith("image/"));
+    if (!imgs.length) return;
+    for (const f of imgs){
+      if (photos.length >= 4){ status("Up to 4 pictures."); break; }
+      try { const b = await shrink(f); if (b) photos.push(b); else status("That picture is too big."); } catch { status("Couldn't read that picture."); }
+    }
+    drawThumbs();
+  }
+  el("edFile").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+  el("edThumbs").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return; photos.splice(+b.dataset.rm, 1); drawThumbs(); });
+  const drop = el("edDrop");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+  el("view-edit").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length){ e.preventDefault(); addFiles(f); } });
   el("edSend").addEventListener("click", async () => {
     const text = el("edText").value.trim(); if (text.length < 5){ status("Say a bit more about the change."); return; }
-    el("edSend").disabled = true; if (await send({ text }, text.slice(0, 300))) el("edText").value = ""; el("edSend").disabled = false;
+    const n = photos.length;
+    el("edSend").disabled = true;
+    if (await send(n ? { text, photos } : { text }, text.slice(0, 300) + (n ? ` (+${n} picture${n > 1 ? "s" : ""})` : ""))){ el("edText").value = ""; photos = []; drawThumbs(); }
+    el("edSend").disabled = false;
   });
   el("edLog").addEventListener("click", async e => {
     const b = e.target.closest("[data-undo]"); if (!b) return;
