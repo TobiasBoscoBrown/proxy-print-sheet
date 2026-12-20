@@ -297,6 +297,9 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .ed-i .ed-b{flex:1;min-width:0}.ed-i p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}
 .ed-tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;white-space:nowrap}
 .ed-tag.done{background:#3d7a4f}.ed-tag.refused,.ed-tag.failed{background:#c4452f}.ed-tag.reverted{background:#777}.ed-tag.working{background:#c98a12}
+.fit-msg{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:var(--chip);font-size:.85rem;font-weight:600}
+.fit-msg.busy::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:fitSpin .8s linear infinite}
+@keyframes fitSpin{to{transform:rotate(360deg)}}
 .com-vers{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
 .com-vers button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:2px solid var(--line);border-radius:8px;background:var(--panel,#fff);font-size:.72rem;font-weight:600;cursor:pointer;color:inherit}
 .com-vers button img{height:44px;width:auto;border-radius:4px;display:block}
@@ -689,6 +692,7 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
       <div class="field">
         <label>When the art is a different shape than the box</label>
         <span class="seg" role="group" aria-label="Art fit" style="align-self:flex-start"><button type="button" id="swFitCrop" aria-pressed="true">Crop it</button><button type="button" id="swFitExt" aria-pressed="false">Extend it with AI</button></span>
+        <p class="fit-msg" id="swFitMsg" role="status" hidden></p>
         <div id="swFillRow" hidden style="margin-top:8px">
           <label>Which AI</label>
           <span class="seg" role="group" aria-label="Which AI" style="align-self:flex-start;flex-wrap:wrap"><button type="button" id="swEng-auto" aria-pressed="true" title="Saved version if there is one, then FLUX, then the in-browser AI">Best available</button><button type="button" id="swEng-saved" aria-pressed="false">Saved</button><button type="button" id="swEng-flux" aria-pressed="false">FLUX</button><button type="button" id="swEng-lama" aria-pressed="false" title="Runs in this browser, no limit, lower quality">In-browser</button></span>
@@ -1641,6 +1645,8 @@ bOpts(); showMode(); route();
     e.preventDefault(); undoSwap();
   });
   const status = t => { el("swStatus").textContent = t || ""; };
+  // Extend feedback shown right under the Crop / Extend buttons, so a click always visibly does something.
+  const fitMsg = (t, busy) => { const m = el("swFitMsg"); if (!m) return; m.hidden = !t; m.textContent = t || ""; m.classList.toggle("busy", !!busy); if (t) status(t); };
   const proxied = location.protocol.startsWith("http") && /vercel\.app$|localhost/.test(location.hostname);
 
   function blank(){
@@ -2135,8 +2141,9 @@ bOpts(); showMode(); route();
     }
     const key = extKey() + "|" + S.engine; if (S.extFor === key) return;
     const job = ++extJob; S.extFor = key; const a = boxAspect();
-    const say = t => { if (job === extJob) status(t); };
-    updateEngineButtons(a);
+    const say = t => { if (job === extJob) fitMsg(t, true); };
+    fitMsg("Extending the art…", true);
+    try { updateEngineButtons(a); } catch {}
     let im = null, used = "", note = "";
     const order = S.engine === "auto" ? ["saved", "flux", "lama"] : [S.engine];
     for (const eng of order){
@@ -2151,13 +2158,14 @@ bOpts(); showMode(); route();
     }
     if (job !== extJob) return;
     if (!im){
-      if (S.engine !== "auto"){ status(note + " Pick another AI above, or Crop it."); return; }
-      if (Math.abs((S.artBase.naturalWidth / S.artBase.naturalHeight) / a - 1) < .01){ status("The art already fits the box."); return; }
-      S.extFor = ""; S.fit = "crop"; setFitButtons(); status(note + " It's cropped to fit instead."); applyFit(); return;
+      S.extFor = "";
+      if (S.engine !== "auto"){ fitMsg(note + " Pick another AI below, or Crop it."); return; }
+      if (Math.abs((S.artBase.naturalWidth / S.artBase.naturalHeight) / a - 1) < .01){ fitMsg("This art is already the same shape as the art box, so there's nothing to extend."); return; }
+      S.fit = "crop"; setFitButtons(); fitMsg(note + " It's cropped to fit instead."); applyFit(); return;
     }
     S.art = im; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview();
-    status("Extended with " + ENG_NAME[used] + "." + (note ? " " + note : "") + " Try another AI above to compare, or drag and resize it, then Save PNG.");
-    updateEngineButtons(a);
+    fitMsg("Extended with " + ENG_NAME[used] + "." + (note ? " " + note : "") + " Drag or resize it, then Save PNG.");
+    try { updateEngineButtons(a); } catch {}
   }
   async function updateEngineButtons(a){
     for (const eng of ["auto", "saved", "flux", "lama"]){
@@ -2178,13 +2186,13 @@ bOpts(); showMode(); route();
   function setFitButtons(){ el("swFitCrop").setAttribute("aria-pressed", S.fit === "crop"); el("swFitExt").setAttribute("aria-pressed", S.fit === "extend"); el("swFillRow").hidden = S.fit !== "extend"; }
   el("swFillAmt").addEventListener("input", e => { S.fillAmt = +e.target.value / 100; el("swFillVal").textContent = e.target.value + "%"; drawPreview(); });
   setFitButtons();
-  el("swFitCrop").addEventListener("click", () => { S.fit = "crop"; saveFit(); extJob++; setFitButtons(); applyFit(); });
+  el("swFitCrop").addEventListener("click", () => { S.fit = "crop"; saveFit(); extJob++; setFitButtons(); fitMsg(""); applyFit(); });
   el("swFitExt").addEventListener("click", () => {
     S.fit = "extend"; saveFit(); setFitButtons();
-    if (!S.artBase){ status("Pick the art first, then it'll be extended to fit."); return; }
-    if (!S.card){ status("Pick the Magic card, then the art will be extended to fit its art box."); return; }
-    if (S.art !== S.artBase && S.extFor === extKey() + "|" + S.engine){ status("It's already extended. Drag or resize it, or pick Crop it to undo."); return; }
-    S.extFor = ""; status("Extending the art…"); applyFit();
+    if (!S.card){ fitMsg("Pick the Magic card first (step 1), then the art gets extended to fit its art box."); return; }
+    if (!S.artBase){ fitMsg("Pick the art first (step 2), then it gets extended to fit."); return; }
+    if (S.art !== S.artBase && S.extFor === extKey() + "|" + S.engine){ fitMsg("It's already extended. Drag or resize it, or pick Crop it to go back."); return; }
+    S.extFor = ""; applyFit().catch(e => { S.extFor = ""; fitMsg("Something went wrong extending it (" + String(e && e.message || e).slice(0, 80) + "). Try again."); });
   });
   el("swArtFile").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (f) useArt(await readFile(f), f.name.replace(/\.[^.]+$/, "")); });
   const drop = el("swSrcFile");
