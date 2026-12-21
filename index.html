@@ -2404,7 +2404,13 @@ bOpts(); showMode(); route();
     S.com = com || null; el("swCom").hidden = !com; if (com) el("swCom").textContent = `Save to commissions as #${com.n} ${com.card}`;
     drawVers();
     if (nick) el("swNickText").value = nick;
-    el("swQ").value = card; await findCard();
+    el("swQ").value = card;
+    // Commission cards load the exact printing and the exact art box they were planned with.
+    const pid = com && com.img && (String(com.img).match(/\/front\/[0-9a-f]\/[0-9a-f]\/([0-9a-f-]{36})/) || [])[1];
+    let exact = false;
+    if (pid){ try { const r = await fetch("https://api.scryfall.com/cards/" + pid); if (r.ok){ const c = await r.json(); await loadPrint(c); showPrints(c); exact = true; } } catch {} }
+    if (!exact) await findCard();
+    if (com && com.box && S.card){ const [x, y, w, h] = com.box; S.frame = "custom"; el("swFrame").value = "custom"; el("swEdit").checked = false; S.rect = { x, y, w, h }; S.keep = null; drawPreview(); }
     if (art){ setSrc(art.includes("/api/ygo-image") ? "ygo" : "file"); await useArt(art, artName, true); }
   };
   blank();
@@ -2515,7 +2521,7 @@ bOpts(); showMode(); route();
     const c = data[deck][+b.dataset.make];
     const n = +b.dataset.make + 1;
     const ch = deck === "spencer" ? chosen(n) : null;
-    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card, verFile: ch ? `commissions/ext/v/${nn(n)}-${ch}.jpg` : null, aspect: ch ? vers[n].aspect : null,
+    window.__swapLoad({ card: c.card, art: deck === "spencer" ? ygo(c.ygo, true) : c.art, artName: c.as, nick: c.as.replace(/\s*\(.*?\)\s*/g, " ").trim(), com: { key: `${deck}/${n}`, n, card: c.card, img: c.img, box: deck === "spencer" && vers[n] ? vers[n].box : null, verFile: ch ? `commissions/ext/v/${nn(n)}-${ch}.jpg` : null, aspect: ch ? vers[n].aspect : null,
       vers: ch && vers[n].opts.length > 1 ? { opts: vers[n].opts.slice(), chosen: ch, labels: VLABEL } : null } });
   });
   document.querySelectorAll("[data-com]").forEach(b => b.addEventListener("click", () => {
