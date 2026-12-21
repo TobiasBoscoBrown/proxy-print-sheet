@@ -2491,6 +2491,15 @@ bOpts(); showMode(); route();
       el("comNote").textContent = "Couldn't save that checkbox. Try again in a moment."; return false;
     }
   }
+  // The host sends its own file name with every image, which beats the download name in Chrome. Fetching the image first keeps our clear names.
+  el("comGrid").addEventListener("click", async e => {
+    const a = e.target.closest("a[download]"); if (!a || !a.getAttribute("download")) return;
+    e.preventDefault();
+    try {
+      const blob = await (await fetch(a.href)).blob(), u = URL.createObjectURL(blob), t = document.createElement("a");
+      t.href = u; t.download = a.getAttribute("download"); document.body.appendChild(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+    } catch { window.open(a.href, "_blank", "noopener"); }
+  });
   el("comGrid").addEventListener("change", async e => {
     const b = e.target.closest("[data-mark]"); if (!b) return;
     const key = b.dataset.mark, on = b.checked;
