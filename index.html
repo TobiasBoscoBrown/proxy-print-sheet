@@ -2401,6 +2401,8 @@ bOpts(); showMode(); route();
   });
   window.__swapLoad = async ({ card, art, artName, nick, com }) => {
     location.hash = "#art";
+    // start clean: drop any earlier Yu-Gi-Oh! search so it doesn't look like the art came from it
+    el("swYq").value = ""; el("swResults").innerHTML = ""; el("swArts").innerHTML = ""; el("swArtsWrap").hidden = true;
     S.com = com || null; el("swCom").hidden = !com; if (com) el("swCom").textContent = `Save to commissions as #${com.n} ${com.card}`;
     drawVers();
     if (nick) el("swNickText").value = nick;
@@ -2445,7 +2447,7 @@ bOpts(); showMode(); route();
     el("comGrid").style.display = "";
     const list = data[deck], grid = el("comGrid");
     el("comNote").textContent = deck === "spencer"
-      ? `Spencer's ${list.length} cards. Untouched ones show the Magic card and the Yu-Gi-Oh! card it becomes; ones you've started or finished show one card as it is now. Make it opens Art swap with that card loaded, where you can also pick the art version.`
+      ? `Spencer's ${list.length} cards. Untouched ones show the Magic card and the Yu-Gi-Oh! card it becomes; ones you've started or finished show one card as it is now. Make it opens Art swap with the card and its extended art ready to save.`
       : `Alex's ${list.length} cards. Untouched ones show the Magic card and the JoJo art it gets; ones you've started or finished show one card as it is now. Make it opens Art swap with that card and art loaded.`;
     const stage = i => marks.has(`${deck}/${i + 1}/printed`) ? "printed" : marks.has(`${deck}/${i + 1}/ready`) ? "ready" : "todo";
     const STAGES = [["todo", "Needs work", "art still to make"], ["ready", "Ready to print", "art done, not printed yet"], ["printed", "Printed", "all done"]];
@@ -2462,7 +2464,7 @@ bOpts(); showMode(); route();
           return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)}, current version"></a><figcaption>${mine ? "Saved from Art swap" : "Current version"}</figcaption></figure>`; })()}
         <p class="com-why">${esc(c.why)}</p>
         <div class="com-checks">${[["ready","Ready to print"],["printed","Printed"]].map(([k,t]) => `<label><input type="checkbox" data-mark="${deck}/${i + 1}/${k}"${marks.has(`${deck}/${i + 1}/${k}`) ? " checked" : ""}> ${t}</label>`).join("")}</div>
-        <div class="com-actions"><button type="button" class="small primary" data-make="${i}">Make it</button><a class="btn small" href="${esc(deck === "spencer" ? ygo(c.ygo, true) : c.art)}" download="${esc(String(i + 1).padStart(2, "0") + " " + c.as + " - for " + c.card)}" target="_blank" rel="noopener">Download art</a></div>
+        <div class="com-actions"><button type="button" class="small primary" data-make="${i}">Make it</button><a class="btn small" href="${esc(deck === "spencer" && chosen(i + 1) ? `commissions/ext/v/${nn(i + 1)}-${chosen(i + 1)}.jpg` : deck === "spencer" ? ygo(c.ygo, true) : c.art)}" download="${esc((String(i + 1).padStart(2, "0") + " " + c.as + " - for " + c.card).replace(/[\\/:*?"<>|]+/g, "-") + ".jpg")}">Download art</a></div>
       </article>`;
     };
     grid.innerHTML = STAGES.map(([k, t, sub]) => {
