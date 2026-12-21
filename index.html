@@ -238,6 +238,7 @@ ol.steps b{font-weight:600}
 .tabs{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);align-self:flex-start}
 .tabs a{font:600 .95rem var(--body);padding:9px 16px;color:var(--ink);text-decoration:none}
 .tabs a[aria-current="page"]{background:var(--ink);color:var(--panel)}
+@media (max-width:640px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;align-self:stretch}.tabs a{padding:10px 6px;text-align:center;font-size:.88rem;border-top:1px solid var(--line)}.tabs a:nth-child(-n+3){border-top:0}.tabs a:nth-child(4),.tabs a:nth-child(5){grid-column:span 1}.tabs a:last-child{grid-column:span 2}}
 .seg.wide{display:flex;flex-wrap:wrap}.seg.wide button{flex:1;padding:8px 6px}
 .mana{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
 .mrow{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:4px 5px;background:var(--panel);min-width:0}
