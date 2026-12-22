@@ -2195,21 +2195,21 @@ bOpts(); showMode(); route();
     fitMsg("Extending the art…", true);
     try { updateEngineButtons(a); } catch {}
     let im = null, used = "", note = "";
-    const order = S.engine === "auto" ? ["saved", "flux", "lama"] : [S.engine];
+    // The picked AI goes first; if it can't run, the others are tried in the usual order (saved first), so Extend always does something.
+    const base = ["saved", "flux", "lama"];
+    const order = S.engine === "auto" ? base : [S.engine, ...base.filter(x => x !== S.engine)];
     for (const eng of order){
-      if (eng === "flux" && S.engine === "auto" && !hfToken()) continue;
+      if (eng === "flux" && !hfToken()){ if (S.engine === "flux") note = "FLUX needs a Hugging Face token (under Better AI), so another AI was used."; continue; }
       try { im = await runEngine(eng, a, say); if (im){ used = eng; break; } }
       catch (e){
         const m = String(e && e.message || e);
-        note = eng === "flux" && /exceeded|quota/i.test(m) ? "Today's free FLUX runs are used up." : "Couldn't use " + ENG_NAME[eng] + " (" + m.slice(0, 90) + ").";
-        if (S.engine !== "auto") break;
+        note = eng === "flux" && /exceeded|quota/i.test(m) ? "Today's free FLUX runs are used up, so another AI was used." : "Couldn't use " + ENG_NAME[eng] + " (" + m.slice(0, 90) + ").";
       }
       if (job !== extJob) return;
     }
     if (job !== extJob) return;
     if (!im){
       S.extFor = "";
-      if (S.engine !== "auto"){ fitMsg(note + " Pick another AI below, or Crop it."); return; }
       if (Math.abs((S.artBase.naturalWidth / S.artBase.naturalHeight) / a - 1) < .01){ fitMsg("This art is already the same shape as the art box, so there's nothing to extend."); return; }
       S.fit = "crop"; setFitButtons(); fitMsg(note + " It's cropped to fit instead."); applyFit(); return;
     }
