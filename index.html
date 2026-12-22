@@ -262,6 +262,17 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .swap-stage{border-radius:10px;padding:16px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--mat-deep) 70%,transparent);min-height:320px}
 .swap-stage canvas{max-width:100%;max-height:72vh;height:auto;width:auto;display:block;touch-action:none;cursor:grab;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .swap-stage canvas.dragging{cursor:grabbing}
+.sw-status{color:var(--mat-ink);margin:10px 2px 0;min-height:1.2em;font-weight:600}
+.sw-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sw-actions .swap-row{align-items:center}
+.sw-copies{color:var(--mat-ink);font-size:.88rem}
+#swCom{background:#2f7a4c;border-color:#2f7a4c}
+.more-opts{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.more-opts>summary{cursor:pointer;font-weight:600}
+.more-opts[open]>summary{margin-bottom:10px}
+@media (min-width:861px){#view-art .mat{position:sticky;top:12px}#view-art .swap-stage canvas{max-height:calc(100vh - 330px)}}
+#view-art .mat.empty .sw-actions{display:none}
+@media (max-width:860px){#view-art .mat.empty{min-height:0}#view-art .mat.empty .swap-stage canvas{max-height:20vh}}
 .swap-results{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
 .swap-results button{text-align:left;font-weight:500;padding:7px 10px}
 .swap-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -755,8 +766,10 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
             <p class="swap-note" id="swHfState"></p>
           </details>
         </div>
-        <p class="swap-note">Extend paints new art past the edges so nothing gets cut off, like square Yu-Gi-Oh! art in a wide Magic art box. The AI runs in your browser. The first time, it downloads a 208 MB model, then it's saved for next time.</p>
+        <p class="swap-note">Extend paints new art past the edges so nothing gets cut off.</p>
       </div>
+      <details class="more-opts">
+      <summary>More options: art box, background</summary>
       <div class="field">
         <label for="swFill">Art box background</label>
         <div class="swap-row"><input type="color" id="swFill" value="#000000" aria-label="Art box background color"><span class="swap-note">Shows if the art is smaller than the box.</span></div>
@@ -774,6 +787,7 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
         <button type="button" class="small" id="swRefit" style="align-self:flex-start">Snap art box to the card</button>
         <p class="swap-note">The art box snaps to each card's art window when it loads. The dashed guide hides once art is added, so you can see the real edges.</p>
       </div>
+      </details>
 
       <div class="field">
         <label class="swap-row" style="font-weight:600"><input type="checkbox" id="swNick"> Nickname (Secret Lair style)</label>
@@ -782,19 +796,20 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
         <p class="swap-note">Puts the nickname in the title bar and the real card name in a small plate underneath, like Secret Lair and Universes Beyond cards.</p>
       </div>
 
-      <h2>4. Save it</h2>
-      <button class="primary" id="swSave" disabled>Save PNG</button>
-      <button type="button" id="swCom" hidden>Save to commissions</button>
-      <div class="swap-row">
-        <button id="swAdd" disabled>Add to print sheet</button>
-        <span class="stepper"><button type="button" id="swMinus" aria-label="Fewer copies">−</button><output id="swCopies">1</output><button type="button" id="swPlus" aria-label="More copies">+</button></span>
-        <span class="swap-note">copies</span>
-      </div>
-      <div class="status" id="swStatus" role="status"></div>
     </div>
-    <div class="mat">
+    <div class="mat empty">
       <div class="top"><strong>Preview</strong><span class="count" id="swName"></span><button type="button" class="small undo-btn" id="swUndo" disabled title="Undo the last move, zoom or art box change (Ctrl+Z)">↶ Undo</button></div>
       <div class="swap-stage"><canvas id="swCanvas" width="745" height="1040" aria-label="Card preview"></canvas></div>
+      <div class="status sw-status" id="swStatus" role="status"></div>
+      <div class="sw-actions">
+        <button class="primary" id="swSave" disabled>Save PNG</button>
+        <button type="button" class="primary" id="swCom" hidden>Save to commissions</button>
+        <div class="swap-row">
+          <button id="swAdd" disabled>Add to print sheet</button>
+          <span class="stepper"><button type="button" id="swMinus" aria-label="Fewer copies">−</button><output id="swCopies">1</output><button type="button" id="swPlus" aria-label="More copies">+</button></span>
+          <span class="sw-copies">copies</span>
+        </div>
+      </div>
     </div>
   </div>
   </section>
@@ -804,7 +819,8 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
       <div class="seg" role="group" aria-label="Deck"><button type="button" data-com="spencer" aria-pressed="true">Spencer · Yu-Gi-Oh!</button><button type="button" data-com="alex" aria-pressed="false">Alex · JoJo</button><button type="button" data-com="invite" aria-pressed="false">Christmas invite</button></div>
       <button type="button" class="small undo-btn" id="comUndo" hidden>↶ Undo</button>
     </div>
-    <p class="swap-note" id="comNote" style="margin:0 0 14px"></p>
+    <p class="swap-note" id="comNote" style="margin:0 0 10px"></p>
+    <input id="comFind" type="search" placeholder="Find a card, like Blue-Eyes or Sol Ring" autocomplete="off" aria-label="Find a card" style="width:100%;max-width:420px;margin:0 0 14px">
     <div class="com-grid" id="comGrid"></div>
   </section>
   <section id="view-edit" hidden>
@@ -1698,7 +1714,7 @@ bOpts(); showMode(); route();
   const proxied = location.protocol.startsWith("http") && /vercel\.app$|localhost/.test(location.hostname);
 
   function blank(){
-    cv.width = 745; cv.height = 1040;
+    cv.width = 745; cv.height = 1040; cv.closest(".mat").classList.add("empty");
     g.fillStyle = "#e9e4d8"; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = "#6b655c"; g.font = "600 34px system-ui, sans-serif"; g.textAlign = "center";
     g.fillText("Pick a Magic card to start", cv.width / 2, cv.height / 2); g.textAlign = "left";
@@ -1924,6 +1940,7 @@ bOpts(); showMode(); route();
     compose(g, cv.width, cv.height, true);
     if (S.fit === "extend" && S.artBase && S.extFor !== extKey() + "|" + S.engine) scheduleFit();
     el("swAdd").disabled = el("swSave").disabled = el("swCom").disabled = !S.card;
+    el("swCanvas").closest(".mat").classList.toggle("empty", !S.card);
     el("swName").textContent = S.cardName + (S.artName ? " · art: " + S.artName : "");
   }
   window.__swapDraw = drawPreview;
@@ -2414,6 +2431,7 @@ bOpts(); showMode(); route();
     if (pid){ try { const r = await fetch("https://api.scryfall.com/cards/" + pid); if (r.ok){ const c = await r.json(); await loadPrint(c); showPrints(c); exact = true; } } catch {} }
     if (!exact) await findCard();
     if (com && com.box && S.card){ const [x, y, w, h] = com.box; S.frame = "custom"; el("swFrame").value = "custom"; el("swEdit").checked = false; S.rect = { x, y, w, h }; S.keep = null; drawPreview(); }
+    if (com && com.verFile){ S.fit = "extend"; S.extFor = ""; setFitButtons(); }  // commission cards open finished, using their saved extended art
     if (art){ setSrc(art.includes("/api/ygo-image") ? "ygo" : "file"); await useArt(art, artName, true); }
   };
   blank();
@@ -2469,9 +2487,10 @@ bOpts(); showMode(); route();
       </article>`;
     };
     grid.innerHTML = STAGES.map(([k, t, sub]) => {
-      const ids = list.map((_, i) => i).filter(i => stage(i) === k);
+      const q = (el("comFind").value || "").trim().toLowerCase();
+      const ids = list.map((_, i) => i).filter(i => stage(i) === k && (!q || `${i + 1} ${list[i].card} ${list[i].as || ""}`.toLowerCase().includes(q)));
       return ids.length ? `<div class="com-stage ${k}">${t} <small>${sub}</small><b>${ids.length}</b></div>` + ids.map(i => card(list[i], i)).join("") : "";
-    }).join("");
+    }).join("") || `<p class="com-stage todo" style="background:var(--panel);color:var(--ink)">No cards match “${esc(el("comFind").value)}”.</p>`;
   }
   const undoStack = [];
   const undoBtn = el("comUndo");
@@ -2500,6 +2519,7 @@ bOpts(); showMode(); route();
       t.href = u; t.download = a.getAttribute("download"); document.body.appendChild(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
     } catch { window.open(a.href, "_blank", "noopener"); }
   });
+  el("comFind").addEventListener("input", () => { if (data) render(); });
   el("comGrid").addEventListener("change", async e => {
     const b = e.target.closest("[data-mark]"); if (!b) return;
     const key = b.dataset.mark, on = b.checked;
