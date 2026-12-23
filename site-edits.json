@@ -96,5 +96,12 @@
     "request": "Update the new card that’s the little pink star. I figured it to be a hyper realistic red starfish.",
     "status": "done",
     "summary": "The little pink star that marks the new cards on the Commissions tab is now a realistic red starfish (bumpy skin, pale spots, soft shadow), a touch bigger than the old star; I read \"the new card that's the little pink star\" as that New badge."
+  },
+  {
+    "id": "mxzplt9qfaaf",
+    "at": "2026-12-23T05:46:22Z",
+    "request": "Also for each tab, example needs work ready to print put the number of how many are left out of the total in that category and also how many out of the entire set of cards in that commission stand tab?",
+    "status": "done",
+    "summary": "On the Commissions tab, each section bar (Needs work, Ready to print, Printed) now says how many cards are in it out of the whole set, like \"12 of 34 cards\", and when you search it also says how many of that section are showing; I read \"each tab\" as those three sections."
   }
 ]

@@ -321,7 +321,7 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-stage{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 2px;padding:10px 14px;border-radius:10px;font-weight:700;color:#fff}
 .com-stage:first-child{margin-top:0}
 .com-stage small{font-weight:500;opacity:.9}
-.com-stage b{margin-left:auto;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;font-size:.85rem}
+.com-stage b{margin-left:auto;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;font-size:.85rem;white-space:nowrap}
 .com-stage .com-zip{margin-left:auto;background:#fff;color:#163f66;border:0;font-weight:700;white-space:nowrap}
 .com-stage .com-zip:disabled{opacity:.75;cursor:progress}
 .com-stage .com-zip + b{margin-left:0}
@@ -2641,7 +2641,10 @@ bOpts(); showMode(); route();
       const q = (el("comFind").value || "").trim().toLowerCase();
       const ids = list.map((_, i) => i).filter(i => stage(i) === k && (!q || `${i + 1} ${list[i].card} ${list[i].as || ""}`.toLowerCase().includes(q)));
       const all = k === "ready" ? list.filter((_, i) => isReady(i)).length : 0;
-      return ids.length ? `<div class="com-stage ${k}">${t} <small>${sub}</small>${all ? `<button type="button" class="small com-zip" data-zip-ready${zipping ? " disabled" : ""}>${zipping ? "Working…" : `⬇ Download all ${all} as PNGs`}</button>` : ""}<b>${ids.length}</b></div>` + ids.map(i => card(list[i], i)).join("") : "";
+      // How many cards sit in this stage out of the whole list, plus how many of them the search is showing.
+      const inStage = list.filter((_, i) => stage(i) === k).length;
+      const tally = (q && ids.length !== inStage ? `${ids.length} shown · ` : "") + `${inStage} of ${list.length} cards`;
+      return ids.length ? `<div class="com-stage ${k}">${t} <small>${sub}</small>${all ? `<button type="button" class="small com-zip" data-zip-ready${zipping ? " disabled" : ""}>${zipping ? "Working…" : `⬇ Download all ${all} as PNGs`}</button>` : ""}<b title="${inStage} of the ${list.length} cards in this set are in ${t}">${tally}</b></div>` + ids.map(i => card(list[i], i)).join("") : "";
     }).join("") || `<p class="com-stage todo" style="background:var(--panel);color:var(--ink)">No cards match “${esc(el("comFind").value)}”.</p>`;
   }
   const undoStack = [];
