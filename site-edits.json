@@ -103,5 +103,12 @@
     "request": "Also for each tab, example needs work ready to print put the number of how many are left out of the total in that category and also how many out of the entire set of cards in that commission stand tab?",
     "status": "done",
     "summary": "On the Commissions tab, each section bar (Needs work, Ready to print, Printed) now says how many cards are in it out of the whole set, like \"12 of 34 cards\", and when you search it also says how many of that section are showing; I read \"each tab\" as those three sections."
+  },
+  {
+    "id": "mxzrx3zzb88f",
+    "at": "2026-12-23T06:54:08Z",
+    "request": "Why is this happening? Please fix it (photo: Ring of Xathrid in Art swap with a small black art box and a \"Couldn't use the in-browser AI ([WebGPU] Kernel ... failed)\" message)",
+    "status": "done",
+    "summary": "Two things went wrong in your photo: the iPad's graphics chip crashed part-way through the in-browser AI, and because Ring of Xathrid has the older card frame the site had switched on corner dragging, so a drag shrank the art box into a small black patch; now older-frame cards open with the art box already fitted (a drag moves the art, not the box), a failed AI is unloaded and Extend falls back to a simple mirrored fill instead of an error, and very large pictures are shrunk on upload so iPads don't draw them as black blocks. I read \"this\" as the black box plus the red AI message."
   }
 ]

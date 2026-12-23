@@ -16,7 +16,10 @@ window.__symReady = (async () => {
   const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
   const MODEL = "https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx";
   const SIZE = 512, STEP = 200, SEAM = 3;
-  let sessP = null;
+  let sessP = null, wasmOnly = false, gpuBad = false;
+  // iPads and iPhones: too little memory to run the 208 MB model on the slow (WebAssembly) path after the graphics chip has failed.
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  async function dropSession(){ const p = sessP; sessP = null; if (!p) return ""; try { const s = await p; const ep = s.ep; try { await s.release(); } catch {} return ep; } catch { return ""; } }
   const loadScript = src => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error("couldn't load the AI runtime")); document.head.appendChild(s); });
   async function model(say){
     let cache = null;
@@ -43,7 +46,7 @@ window.__symReady = (async () => {
       const buf = await model(say);
       say("Starting the AI model…");
       let err;
-      for (const ep of (navigator.gpu ? ["webgpu", "wasm"] : ["wasm"])){
+      for (const ep of (navigator.gpu && !wasmOnly ? ["webgpu", "wasm"] : ["wasm"])){
         try { const s = await ort.InferenceSession.create(buf, { executionProviders: [ep] }); s.ep = ep; return s; } catch (e){ err = e; }
       }
       throw err || new Error("no AI backend");
@@ -101,7 +104,48 @@ window.__symReady = (async () => {
     const ob = await new Promise(r => out.toBlob(r, "image/png"));
     return await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("couldn't build the image")); im.src = URL.createObjectURL(ob); });
   };
+  // Some graphics chips (iPads especially) accept the model and then fail part-way through painting. When that
+  // happens the model is unloaded to give the memory back, and a computer tries once more the slower way.
   window.__lamaExtend = async (img, aspect, say = () => {}) => {
+    if (gpuBad) throw new Error("this device's graphics chip can't run it");
+    try { return await lamaRun(img, aspect, say); }
+    catch (e){
+      const ep = await dropSession();
+      if (ep !== "webgpu") throw e;
+      if (IOS){ gpuBad = true; throw new Error("this device's graphics chip can't run it"); }
+      wasmOnly = true; say("The graphics chip couldn't run the AI, trying the slower way…");
+      try { return await lamaRun(img, aspect, say); } catch (e2){ await dropSession(); throw e2; }
+    }
+  };
+  // No AI at all: mirror the art outward past its edges and soften the mirrored part. Works on every device.
+  window.__plainExtend = async (img, aspect) => {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih || !aspect || Math.abs((iw / ih) / aspect - 1) < .01) return null;
+    const wide = aspect > iw / ih, Wt = wide ? Math.round(ih * aspect) : iw, Ht = wide ? ih : Math.round(iw / aspect);
+    const px = Math.floor((Wt - iw) / 2), py = Math.floor((Ht - ih) / 2);
+    const out = document.createElement("canvas"); out.width = Wt; out.height = Ht;
+    const ox = out.getContext("2d"); ox.imageSmoothingQuality = "high";
+    ox.drawImage(img, 0, 0, Wt, Ht);
+    for (const far of [0, 1]){
+      ox.save();
+      if (wide){ ox.translate(px + (far ? 2 * iw : 0), 0); ox.scale(-1, 1); } else { ox.translate(0, py + (far ? 2 * ih : 0)); ox.scale(1, -1); }
+      ox.drawImage(img, 0, 0); ox.restore();
+    }
+    // soft copy (shrunk small, then blown back up), faded in away from the art so the join stays crisp
+    const k = 28 / Math.min(Wt, Ht), sm = document.createElement("canvas"); sm.width = Math.max(4, Math.round(Wt * k)); sm.height = Math.max(4, Math.round(Ht * k));
+    const sx2 = sm.getContext("2d"); sx2.imageSmoothingQuality = "high"; sx2.drawImage(out, 0, 0, sm.width, sm.height);
+    const soft = document.createElement("canvas"); soft.width = Wt; soft.height = Ht;
+    const fx = soft.getContext("2d"); fx.imageSmoothingQuality = "high"; fx.drawImage(sm, 0, 0, Wt, Ht);
+    const gr = wide ? fx.createLinearGradient(0, 0, Wt, 0) : fx.createLinearGradient(0, 0, 0, Ht);
+    const a0 = (wide ? px : py) / (wide ? Wt : Ht), a1 = (wide ? px + iw : py + ih) / (wide ? Wt : Ht);
+    gr.addColorStop(0, "rgba(0,0,0,.92)"); gr.addColorStop(Math.max(0, a0 * .45), "rgba(0,0,0,.8)"); gr.addColorStop(a0, "rgba(0,0,0,0)");
+    gr.addColorStop(a1, "rgba(0,0,0,0)"); gr.addColorStop(Math.min(1, 1 - (1 - a1) * .45), "rgba(0,0,0,.8)"); gr.addColorStop(1, "rgba(0,0,0,.92)");
+    fx.globalCompositeOperation = "destination-in"; fx.fillStyle = gr; fx.fillRect(0, 0, Wt, Ht);
+    ox.drawImage(soft, 0, 0); ox.drawImage(img, px, py);
+    const ob = await new Promise(r => out.toBlob(r, "image/png"));
+    return await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("couldn't build the image")); im.src = URL.createObjectURL(ob); });
+  };
+  async function lamaRun(img, aspect, say){
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     if (!iw || !ih || !aspect || Math.abs((iw / ih) / aspect - 1) < .01) return null;
     const tall = aspect < iw / ih;               // box is taller than the art: extend top and bottom
@@ -2164,7 +2208,7 @@ bOpts(); showMode(); route();
       return;
     }
     S.keep = null;
-    const odd = /Saga|Battle|Class|Case/.test(type) || c.border_color === "borderless" || c.full_art || (c.frame_effects || []).includes("showcase") || c.frame !== "2015";
+    const odd = /Saga|Battle|Class|Case/.test(type) || c.border_color === "borderless" || c.full_art || (c.frame_effects || []).includes("showcase") || (c.frame !== "2015" && c.frame !== "2003");
     S.cardFrame = c.frame || null;
     S.nickOk = (c.frame === "2015" || c.frame === "2003") && !/Planeswalker|Saga|Battle|Class|Case/.test(type) && c.border_color !== "borderless" && !c.full_art && c.layout !== "split" && c.layout !== "planar" && c.layout !== "emblem" && !(c.frame_effects || []).includes("showcase");
     S.nickGeo = S.nickOk ? null : nickGeo(c, type);
@@ -2257,6 +2301,15 @@ bOpts(); showMode(); route();
   async function useArt(src, name, cors){
     try { S.art = await loadImage(src, cors); }
     catch { status("Couldn't load that art" + (cors && !proxied ? " here. Open the site at proxy-print-sheet.vercel.app to pull Yu-Gi-Oh! art." : ".")); return; }
+    try {
+      const w = S.art.naturalWidth, h = S.art.naturalHeight, k = 2400 / Math.max(w, h);
+      if (k < 1){
+        const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(S.art, 0, 0, c.width, c.height);
+        const bl = await new Promise(r => c.toBlob(r, "image/png"));
+        if (bl) S.art = await loadImage(URL.createObjectURL(bl), false);
+      }
+    } catch {}
     if (S.art) snap();
     S.artName = name; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1;
     S.artBase = S.art; S.extFor = ""; const ym = String(src).match(/(?:id=|cards_cropped\/)(\d+)/); S.artYgo = ym ? ym[1] : "";
@@ -2308,10 +2361,11 @@ bOpts(); showMode(); route();
     if (eng === "saved") im = await precomputed(a);
     else if (eng === "flux"){ const tok = hfToken(); if (!tok) throw new Error("no Hugging Face token saved yet, open Better AI below"); im = await window.__fluxExtend(S.artBase, a, tok, say); }
     else if (eng === "lama") im = await window.__lamaExtend(S.artBase, a, say);
+    else if (eng === "plain") im = await window.__plainExtend(S.artBase, a);
     if (im) extCache[ck] = im;
     return im;
   }
-  const ENG_NAME = { saved: "the saved version", flux: "FLUX", lama: "the in-browser AI" };
+  const ENG_NAME = { saved: "the saved version", flux: "FLUX", lama: "the in-browser AI", plain: "a simple mirrored fill" };
   async function applyFit(){
     if (!S.artBase) return;
     if (S.fit !== "extend" || !S.card){
@@ -2326,7 +2380,7 @@ bOpts(); showMode(); route();
     try { updateEngineButtons(a); } catch {}
     let im = null, used = "", note = "";
     // The picked AI goes first; if it can't run, the others are tried in the usual order (saved first), so Extend always does something.
-    const base = ["saved", "flux", "lama"];
+    const base = ["saved", "flux", "lama", "plain"];   // "plain" needs no AI, so Extend never ends in an error
     const order = S.engine === "auto" ? base : [S.engine, ...base.filter(x => x !== S.engine)];
     for (const eng of order){
       if (eng === "flux" && !hfToken()){ if (S.engine === "flux") note = "FLUX needs a Hugging Face token (under Better AI), so another AI was used."; continue; }
@@ -2344,7 +2398,7 @@ bOpts(); showMode(); route();
       S.fit = "crop"; setFitButtons(); fitMsg(note + " It's cropped to fit instead."); applyFit(); return;
     }
     S.art = im; S.zoom = 1; S.ox = S.oy = 0; el("swZoom").value = 1; drawPreview();
-    fitMsg("Extended with " + ENG_NAME[used] + "." + (note ? " " + note : "") + " Drag or resize it, then Save PNG.");
+    fitMsg("Extended with " + ENG_NAME[used] + "." + (note ? " " + note : "") + (used === "plain" ? " For better edges, save a free Hugging Face token under Better AI." : "") + " Drag or resize it, then Save PNG.");
     try { updateEngineButtons(a); } catch {}
   }
   async function updateEngineButtons(a){
