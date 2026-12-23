@@ -322,6 +322,10 @@ textarea:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--ac
 .com-stage:first-child{margin-top:0}
 .com-stage small{font-weight:500;opacity:.9}
 .com-stage b{margin-left:auto;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;font-size:.85rem}
+.com-stage .com-zip{margin-left:auto;background:#fff;color:#163f66;border:0;font-weight:700;white-space:nowrap}
+.com-stage .com-zip:disabled{opacity:.75;cursor:progress}
+.com-stage .com-zip + b{margin-left:0}
+@media (max-width:560px){.com-stage{flex-wrap:wrap}.com-stage .com-zip{order:3;margin-left:0;width:100%}.com-stage .com-zip + b{margin-left:auto}}
 .com-stage.todo{background:#163f66}.com-stage.ready{background:#235f96}.com-stage.printed{background:#357fb3}
 .undo-btn[hidden]{display:none}
 .undo-btn{display:inline-flex;align-items:center;gap:6px}
@@ -2549,7 +2553,7 @@ bOpts(); showMode(); route();
 <script>
 (() => {
   const el = id => document.getElementById(id);
-  let data = null, deck = "spencer", marks = new Set(), finals = {}, vers = {};
+  let data = null, deck = "spencer", marks = new Set(), finals = {}, vers = {}, zipping = false;
   const VLABEL = { flux: "FLUX AI", ours: "Our AI", orig: "Original" };
   const nn = n => String(n).padStart(2, "0");
   const chosen = n => { const v = vers[n]; if (!v) return null; return v.opts.find(o => marks.has(`spencer/${n}/ver-${o}`)) || v.default; };
@@ -2570,6 +2574,44 @@ bOpts(); showMode(); route();
       <h3 class="inv-h">The four cards on the mock-up</h3><div class="inv-grid">${v.cards.filter(c => c.group === "featured").map(card).join("")}</div>
       <h3 class="inv-h">More festive art from the cube</h3><div class="inv-grid">${v.cards.filter(c => c.group === "extra").map(card).join("")}</div>`;
   }
+  // The finished card as it stands now: the one saved from Art swap, or else the built-in version.
+  const finalSrc = i => { const k = `${deck}/${i + 1}`, mine = finals[k], ch = deck === "spencer" ? chosen(i + 1) : null;
+    return mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${nn(i + 1)}${ch ? "-" + ch : ""}.jpg`; };
+  const isReady = i => marks.has(`${deck}/${i + 1}/ready`) && !marks.has(`${deck}/${i + 1}/printed`);
+  async function toPng(blob){
+    const bmp = await createImageBitmap(blob), cv = document.createElement("canvas");
+    cv.width = bmp.width; cv.height = bmp.height; cv.getContext("2d").drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
+    return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("empty")), "image/png"));
+  }
+  // One ZIP with every Ready to print card in this list, each as a PNG.
+  async function zipReady(btn){
+    const note = el("comNote"), list = data[deck], ids = list.map((_, i) => i).filter(isReady);
+    if (!ids.length) return;
+    if (!window.JSZip){ note.textContent = "The ZIP tool didn't load. Reload the page and try again."; return; }
+    const who = deck === "spencer" ? "Spencer" : "Alex", zip = new JSZip(), missed = [];
+    let done = 0;
+    const say = t => { note.textContent = t; const b = el("comGrid").querySelector("[data-zip-ready]"); if (b){ b.disabled = true; b.textContent = t; } };
+    zipping = true; say(`Getting card 1 of ${ids.length}…`);
+    try {
+      for (const i of ids){
+        try {
+          const r = await fetch(finalSrc(i)); if (!r.ok) throw 0;
+          zip.file(`${nn(i + 1)} ${list[i].card}`.replace(/[\\/:*?"<>|]+/g, "-") + ".png", await toPng(await r.blob()));
+        } catch { missed.push(i + 1); }
+        done++; if (done < ids.length) say(`Getting card ${done + 1} of ${ids.length}…`);
+      }
+      const got = ids.length - missed.length;
+      if (!got) throw new Error("None of the card images would load.");
+      say("Zipping…");
+      const name = `${who} - ready to print.zip`;
+      await window.saveFile(name, await zip.generateAsync({ type: "blob" }));
+      zipping = false; render();
+      note.textContent = `Saved ${name} with ${got} PNG${got === 1 ? "" : "s"}.` + (missed.length ? ` Couldn't get #${missed.join(", #")}.` : "");
+    } catch (e) {
+      zipping = false; render();
+      note.textContent = e && e.code === "declined" ? "Save canceled." : "Couldn't save the ZIP. " + (e && e.message ? e.message : "");
+    }
+  }
   function render(){
     if (deck === "invite") return renderInvite();
     el("comGrid").style.display = "";
@@ -2588,7 +2630,7 @@ bOpts(); showMode(); route();
           const touched = stage(i) !== "todo" || mine || (deck === "spencer" && vers[i + 1] && vers[i + 1].opts.some(o => marks.has(`spencer/${i + 1}/ver-${o}`)));
           if (!touched){ const shown = deck === "spencer" ? ygo(c.ygo) : c.art;
             return `<div class="com-pair"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.card)}"><span class="arrow" aria-hidden="true">→</span><img loading="lazy" src="${esc(shown)}" alt="${esc(c.as)}"></div>`; }
-          const src = mine ? `/api/final?k=${encodeURIComponent(k)}&t=${encodeURIComponent(mine)}` : `commissions/final/${deck}/${String(i + 1).padStart(2, "0")}${ch ? "-" + ch : ""}.jpg`;
+          const src = finalSrc(i);
           return `<figure class="com-final"><a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(c.card)}, current version"></a><figcaption>${mine ? "Saved from Art swap" : "Current version"}</figcaption></figure>`; })()}
         <p class="com-why">${esc(c.why)}</p>
         <div class="com-checks">${[["ready","Ready to print"],["printed","Printed"]].map(([k,t]) => `<label><input type="checkbox" data-mark="${deck}/${i + 1}/${k}"${marks.has(`${deck}/${i + 1}/${k}`) ? " checked" : ""}> ${t}</label>`).join("")}</div>
@@ -2598,7 +2640,8 @@ bOpts(); showMode(); route();
     grid.innerHTML = STAGES.map(([k, t, sub]) => {
       const q = (el("comFind").value || "").trim().toLowerCase();
       const ids = list.map((_, i) => i).filter(i => stage(i) === k && (!q || `${i + 1} ${list[i].card} ${list[i].as || ""}`.toLowerCase().includes(q)));
-      return ids.length ? `<div class="com-stage ${k}">${t} <small>${sub}</small><b>${ids.length}</b></div>` + ids.map(i => card(list[i], i)).join("") : "";
+      const all = k === "ready" ? list.filter((_, i) => isReady(i)).length : 0;
+      return ids.length ? `<div class="com-stage ${k}">${t} <small>${sub}</small>${all ? `<button type="button" class="small com-zip" data-zip-ready${zipping ? " disabled" : ""}>${zipping ? "Working…" : `⬇ Download all ${all} as PNGs`}</button>` : ""}<b>${ids.length}</b></div>` + ids.map(i => card(list[i], i)).join("") : "";
     }).join("") || `<p class="com-stage todo" style="background:var(--panel);color:var(--ink)">No cards match “${esc(el("comFind").value)}”.</p>`;
   }
   const undoStack = [];
@@ -2628,6 +2671,7 @@ bOpts(); showMode(); route();
       t.href = u; t.download = a.getAttribute("download"); document.body.appendChild(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
     } catch { window.open(a.href, "_blank", "noopener"); }
   });
+  el("comGrid").addEventListener("click", e => { const b = e.target.closest("[data-zip-ready]"); if (b && !zipping) zipReady(b); });
   el("comFind").addEventListener("input", () => { if (data) render(); });
   el("comGrid").addEventListener("change", async e => {
     const b = e.target.closest("[data-mark]"); if (!b) return;

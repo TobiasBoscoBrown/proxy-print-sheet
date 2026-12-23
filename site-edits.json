@@ -82,5 +82,12 @@
     "request": "Make sure every single card can have a nickname",
     "status": "done",
     "summary": "The Nickname (Secret Lair style) tick box in Art swap now works on every card instead of only regular frames: planeswalkers, tokens, emblems, sagas, old 1993 and 1997 frames, future-frame, showcase, full-art, battles and split cards (drawn sideways to match) get the old name rubbed out of the bar and replaced, and borderless cards with the name over the art get a clean dark name plate."
+  },
+  {
+    "id": "mxzpadt8fa47",
+    "at": "2026-12-23T05:38:23Z",
+    "request": "Make it so I can download all PNG commissions altogether at once from the ready to print section",
+    "status": "done",
+    "summary": "The Ready to print bar on the Commissions tab now has a Download all as PNGs button that saves one ZIP holding every ready-to-print card in the list you're viewing (Spencer or Alex), each as a numbered, named PNG of its current finished version."
   }
 ]
