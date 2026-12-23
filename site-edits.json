@@ -75,5 +75,12 @@
     "request": "The secret layer nickname tab is not changing the card, even when marked",
     "status": "done",
     "summary": "The Nickname (Secret Lair style) tick box in Art swap now works on cards in the older 2003-2014 frame (it used to silently do nothing on those, like Dominus of Fealty, Mind Unbound and Ricochet Trap), and when a card really can't take a nickname (planeswalkers, tokens, borderless, full-art) or the nickname box is empty, a red note under the tick box says why."
+  },
+  {
+    "id": "mxzny1bm87de",
+    "at": "2026-12-23T05:08:12Z",
+    "request": "Make sure every single card can have a nickname",
+    "status": "done",
+    "summary": "The Nickname (Secret Lair style) tick box in Art swap now works on every card instead of only regular frames: planeswalkers, tokens, emblems, sagas, old 1993 and 1997 frames, future-frame, showcase, full-art, battles and split cards (drawn sideways to match) get the old name rubbed out of the bar and replaced, and borderless cards with the name over the art get a clean dark name plate."
   }
 ]

@@ -795,7 +795,7 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
         <input id="swNickText" type="text" placeholder="Nickname, like DIO" autocomplete="off" aria-label="Nickname">
         <input id="swRealName" type="text" placeholder="Real card name" autocomplete="off" aria-label="Real card name">
         <p class="swap-note" id="swNickNote" hidden style="color:#b3261e;font-weight:600"></p>
-        <p class="swap-note">Puts the nickname in the title bar and the real card name in a small plate underneath, like Secret Lair and Universes Beyond cards.</p>
+        <p class="swap-note">Puts the nickname in the title bar and the real card name in a small plate underneath, like Secret Lair and Universes Beyond cards. Works on every card: planeswalkers, tokens, old frames, borderless, full-art, battles and split cards too.</p>
       </div>
 
     </div>
@@ -1745,10 +1745,10 @@ bOpts(); showMode(); route();
       const x = k.x * W, y = k.y * H, w = k.w * W, h = k.h * H, r = Math.min(k.r * H, h / 2, w / 2);
       ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(S.card, 0, 0, W, H); ctx.restore();
     });
-    if (el("swNick").checked && el("swNickText").value.trim() && S.nickOk !== false) drawNick(ctx, W, H);
+    if (el("swNick").checked && el("swNickText").value.trim()) (S.nickOk !== false ? drawNick : drawNickAny)(ctx, W, H);
     if (overlay){ // say so right under the tick box when the nickname can't be drawn, instead of doing nothing
       const nn = el("swNickNote"), on = el("swNick").checked;
-      const why = !on ? "" : S.nickOk === false ? "This card's frame can't take a nickname (planeswalkers, tokens, borderless, full-art and very old frames). Pick a different printing under the card to use one." : !el("swNickText").value.trim() ? "Type the nickname in the box below to see it on the card." : "";
+      const why = on && !el("swNickText").value.trim() ? "Type the nickname in the box below to see it on the card." : "";
       nn.textContent = why; nn.hidden = !why;
     }
     if (overlay && (!S.art || el("swEdit").checked)){
@@ -1825,6 +1825,116 @@ bOpts(); showMode(); route();
     let s = size; ctx.font = `700 ${s}px "Beleren Bold", Alegreya, serif`;
     while (s > 8 && ctx.measureText(text).width > maxW){ s -= 1; ctx.font = `700 ${s}px "Beleren Bold", Alegreya, serif`; }
     return s;
+  }
+  // the real name on a frame-trimmed plate (matches Universes Beyond flavor-name cards). H is the card's long side.
+  function namePlate(ctx, W, H, x0, x1, top, real, fc){
+    const bh = H * .039, ch = H * .013, b = W * .010;
+    const plate = (i) => { ctx.beginPath(); ctx.moveTo(x0 + i, top); ctx.lineTo(x1 - i, top); ctx.lineTo(x1 - i, top + bh - ch - i * .4);
+      ctx.lineTo(x1 - ch - i * .4, top + bh - i); ctx.lineTo(x0 + ch + i * .4, top + bh - i); ctx.lineTo(x0 + i, top + bh - ch - i * .4); ctx.closePath(); };
+    const sh = (k) => `rgb(${fc.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",")})`;
+    plate(0); const g = ctx.createLinearGradient(0, top, 0, top + bh); g.addColorStop(0, sh(1.15)); g.addColorStop(.5, sh(1)); g.addColorStop(1, sh(.8));
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = Math.max(1, W / 500); ctx.stroke();
+    plate(b); ctx.fillStyle = "#0d0d0f"; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.9)"; ctx.stroke();
+    let fs = Math.round(H * .024); ctx.font = `italic ${fs}px MPlantin, "Times New Roman", serif`;
+    while (fs > 8 && ctx.measureText(real).width > (x1 - x0) - ch * 4){ fs--; ctx.font = `italic ${fs}px MPlantin, "Times New Roman", serif`; }
+    ctx.fillStyle = "#f4f1ea"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(real, (x0 + x1) / 2, top + (bh - b * .5) / 2 + H * .002);
+  }
+  // ---- nickname on every other kind of card (planeswalkers, tokens, emblems, old frames, borderless, full-art,
+  //      battles, split cards...). Where the name sits is taken from the card's layout; sideways cards are read sideways.
+  function nickGeo(c, type){
+    const lay = c.layout || "", f = c.frame;
+    if (lay === "token" || lay === "emblem" || lay === "double_faced_token" || /^(Token|Emblem)\b/.test(c.type_line || "")) return { x0: .09, x1: .91, y0: .040, y1: .106, sym: 0, center: true };
+    if (lay === "planar") return { rot: true, x0: .2, x1: .8, y0: .03, y1: .1, sym: 0, center: true };
+    if (/Battle/.test(type)) return { rot: true, x0: .17, x1: .945, y0: .052, y1: .128, sym: .04 };
+    if (lay === "split" && !/Aftermath/i.test((c.keywords || []).join(" "))) return { rot: true, x0: .095, x1: .50, y0: .075, y1: .148, sym: .037, p0: .1, p1: .5 };
+    if (/Planeswalker/.test(type)) return { x0: .075, x1: .935, y0: .036, y1: .086, sym: .052 };
+    if (f === "1997") return { x0: .095, x1: .955, y0: .043, y1: .088, sym: .043 };
+    if (f === "1993") return { x0: .065, x1: .945, y0: .045, y1: .090, sym: .043 };
+    if (f === "future") return { x0: .165, x1: .93, y0: .052, y1: .105, sym: 0 };
+    if (f === "2003") return { x0: .078, x1: .93, y0: .0585, y1: .1015, sym: .065 };
+    return { x0: .072, x1: .93, y0: .0495, y1: .1045, sym: .0524 };
+  }
+  function anyInfo(){
+    const G = S.nickGeo || { x0: .072, x1: .93, y0: .0495, y1: .1045, sym: .0524 };
+    if (S.anyNick && S.anyNick.card === S.card && S.anyNick.G === G) return S.anyNick;
+    const CW = S.card.naturalWidth, CH = S.card.naturalHeight, RW = G.rot ? CH : CW, RH = G.rot ? CW : CH;
+    const c = document.createElement("canvas"); c.width = RW; c.height = RH; const x = c.getContext("2d", { willReadFrequently: true });
+    if (G.rot){ x.translate(RW, 0); x.rotate(Math.PI / 2); }
+    x.drawImage(S.card, 0, 0);
+    const n = G.sym ? (S.manaCount || 0) : 0;
+    const rx0 = Math.round(G.x0 * RW), rx1 = Math.max(Math.round((G.x1 - n * G.sym) * RW - (n ? RW * .012 : 0)), rx0 + Math.round(RW * .22));
+    const ry0 = Math.round(G.y0 * RH), ry1 = Math.round(G.y1 * RH), rw = rx1 - rx0, rh = ry1 - ry0;
+    let img; try { img = x.getImageData(rx0, ry0, rw, rh); } catch { return null; }
+    const d = img.data, src = d.slice(), P = (i, j) => (j * rw + i) * 4;
+    const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    let rows = []; for (let j = 0; j < rh; j++){ const r = [], g = [], b = []; for (let i = 0; i < rw; i += 2){ const k = P(i, j); r.push(src[k]); g.push(src[k + 1]); b.push(src[k + 2]); } rows.push([med(r), med(g), med(b)]); }
+    const dif = (k, v) => Math.abs(src[k] - v[0]) + Math.abs(src[k + 1] - v[1]) + Math.abs(src[k + 2] - v[2]);
+    let near = 0, tot = 0; for (let j = 0; j < rh; j += 2) for (let i = 0; i < rw; i += 2){ if (dif(P(i, j), rows[j]) <= 110) near++; tot++; }
+    const mid = rows[rh >> 1], lumOf = v => v[0] * .299 + v[1] * .587 + v[2] * .114, lum = lumOf(mid);
+    const info = { card: S.card, G, RW, RH, rx0, rx1, ry0, ry1, frame: mid, textX: rx0 + RW * .012, cy: (ry0 + ry1) / 2, ink: lum < 120 ? "#f4f1ea" : "#111", bar: near / tot >= .72 };
+    if (info.bar){
+      // a plain name bar: rub out just the old letters and rebuild the bar under them
+      const ja = Math.round(rh * .2), jb = Math.round(rh * .8), bad = new Uint8Array(rw);
+      let ts = -1, te = -1, tl = 0, tn = 0, jt = rh, jbm = 0;
+      for (let i = 0; i < rw; i++){ let nb = 0; for (let j = ja; j < jb; j++) if (dif(P(i, j), rows[j]) > 150){ nb++; tl += lumOf([src[P(i, j)], src[P(i, j) + 1], src[P(i, j) + 2]]); tn++; if (j < jt) jt = j; if (j > jbm) jbm = j; }
+        if (nb / (jb - ja) >= .03){ bad[i] = 1; if (ts < 0) ts = i; te = i; } }
+      let nbad = 0; for (let i = 0; i < rw; i++) nbad += bad[i];
+      if (nbad > rw * .82){ info.bar = false; return (S.anyNick = info); }   // "letters" everywhere: that's art, not a bar
+      if (tn > 40) info.ink = tl / tn > lum ? "#f4f1ea" : "#111";
+      if (ts >= 0){
+        const pad = Math.round(RW * .008), ps = Math.max(0, ts - pad), pe = Math.min(rw - 1, te + pad), feather = Math.max(3, Math.round(RW * .006));
+        // the bar's own colour near each spot: the average of the bare-bar pixels close by in the same row
+        const win = Math.round(RW * .05), loc = new Float32Array(rw * rh * 3);
+        for (let j = 0; j < rh; j++){
+          const cs = new Float64Array((rw + 1) * 4);
+          for (let i = 0; i < rw; i++){ const k = P(i, j), ok = dif(k, rows[j]) <= 60 ? 1 : 0, o = (i + 1) * 4, q = i * 4;
+            cs[o] = cs[q] + ok * src[k]; cs[o + 1] = cs[q + 1] + ok * src[k + 1]; cs[o + 2] = cs[q + 2] + ok * src[k + 2]; cs[o + 3] = cs[q + 3] + ok; }
+          for (let i = ps; i <= pe; i++){ let w2 = win, a = 0, b = 0, c2 = 0;
+            for (let tr = 0; tr < 4; tr++, w2 *= 2){ a = Math.max(0, i - w2) * 4; b = Math.min(rw, i + w2 + 1) * 4; c2 = cs[b + 3] - cs[a + 3]; if (c2 >= 12) break; }
+            for (let ch = 0; ch < 3; ch++) loc[(j * rw + i) * 3 + ch] = c2 >= 12 ? (cs[b + ch] - cs[a + ch]) / c2 : rows[j][ch]; }
+        }
+        let vs = 0, vc = 0; for (let j = 2; j < rh - 2; j += 2) for (let i = 0; i < rw; i += 2){ const k = P(i, j); if (dif(k, rows[j]) <= 60){ const dv = (src[k] + src[k + 1] + src[k + 2]) / 3 - (rows[j][0] + rows[j][1] + rows[j][2]) / 3; vs += dv * dv; vc++; } }
+        const amp = Math.min(16, Math.sqrt(vs / Math.max(1, vc))) * 2.4;
+        let seed = 7654321; const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296) - .5;
+        for (let j = 0; j < rh; j++){ let prev = 0; for (let i = 0; i < rw; i++){ const k = P(i, j);
+          if (i < ps || i > pe){ d[k + 3] = 0; continue; }
+          const gr = (prev = (prev + rnd()) / 2) * amp * 1.4, w = Math.min(1, (i - ps + 1) / feather, (pe - i + 1) / feather);
+          for (let ch = 0; ch < 3; ch++) d[k + ch] = Math.max(0, Math.min(255, loc[(j * rw + i) * 3 + ch] + gr));
+          d[k + 3] = Math.round(255 * w); } }
+        const pc = document.createElement("canvas"); pc.width = rw; pc.height = rh; pc.getContext("2d").putImageData(img, 0, 0);
+        info.patch = pc; info.textX = Math.max(rx0 + ts, rx0 + RW * .004);
+        if (jbm > jt) info.cy = ry0 + (jt + jbm) / 2;
+      }
+    }
+    return (S.anyNick = info);
+  }
+  function drawNickAny(ctx, W, H){
+    const t = anyInfo(); if (!t) return;
+    const G = t.G, su = (G.rot ? H : W) / t.RW, sv = (G.rot ? W : H) / t.RH;
+    const nick = el("swNickText").value.trim(), real = (el("swRealName").value || S.cardName || "").trim();
+    ctx.save();
+    if (G.rot){ ctx.translate(0, H); ctx.rotate(-Math.PI / 2); }
+    const x0 = t.rx0 * su, x1 = t.rx1 * su, y0 = t.ry0 * sv, y1 = t.ry1 * sv;
+    let ink = t.ink;
+    if (t.patch) ctx.drawImage(t.patch, x0, y0, x1 - x0, y1 - y0);
+    else if (!t.bar){
+      // the name sits on art or on a busy frame: cover it with a clean dark plate
+      const r = (y1 - y0) * .28, px = H * .008;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0 - px, y0, x1 - x0 + px * 2, y1 - y0, r) : ctx.rect(x0 - px, y0, x1 - x0 + px * 2, y1 - y0);
+      const fc = t.frame, g = ctx.createLinearGradient(0, y0, 0, y1), sh = k => `rgba(${fc.map(v => Math.round(v * k)).join(",")},.93)`;
+      g.addColorStop(0, sh(.34)); g.addColorStop(1, sh(.2)); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = "rgba(244,241,234,.75)"; ctx.lineWidth = Math.max(1, W / 420); ctx.stroke(); ink = "#f4f1ea";
+    }
+    ctx.fillStyle = ink; ctx.textBaseline = "middle";
+    const room = x1 - x0 - H * .012;
+    fitFont(ctx, nick, Math.round(Math.min(H * .036, (y1 - y0) * .7)), G.center || !t.bar ? room : x1 - t.textX * su - H * .004);
+    if (G.center){ ctx.textAlign = "center"; ctx.fillText(nick, (x0 + x1) / 2, t.cy * sv + H * .002); }
+    else { ctx.textAlign = "left"; ctx.fillText(nick, t.bar ? t.textX * su : x0 + H * .006, t.cy * sv + H * .002); }
+    if (real){
+      const full = (G.rot ? H : W), a = (G.p0 != null ? G.p0 : .115) * full, b = (G.p1 != null ? G.p1 : .885) * full;
+      namePlate(ctx, W, H, a, b, y1 + H * .004, real, t.frame.map(v => v < 60 ? v + 70 : v));
+    }
+    ctx.restore();
   }
   function drawNick(ctx, W, H){
     const t = titleInfo(); if (!t) return;
@@ -1928,17 +2038,7 @@ bOpts(); showMode(); route();
     ctx.fillText(nick, nx, t.patch.cy * sy + H * .002);
     // 3. the real name on a frame-trimmed plate fixed under the title bar (matches Universes Beyond flavor-name cards)
     if (real){
-      const top = Math.max(t.barBot, CH * .1055) * sy, bh = H * .039, ch = H * .013, b = W * .010;
-      const x0 = (t.xl + CW * .055) * sx, x1 = (t.xr - CW * .055) * sx;
-      const plate = (i) => { ctx.beginPath(); ctx.moveTo(x0 + i, top); ctx.lineTo(x1 - i, top); ctx.lineTo(x1 - i, top + bh - ch - i * .4);
-        ctx.lineTo(x1 - ch - i * .4, top + bh - i); ctx.lineTo(x0 + ch + i * .4, top + bh - i); ctx.lineTo(x0 + i, top + bh - ch - i * .4); ctx.closePath(); };
-      const fc = t.frame, sh = (k) => `rgb(${fc.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",")})`;
-      plate(0); const g = ctx.createLinearGradient(0, top, 0, top + bh); g.addColorStop(0, sh(1.15)); g.addColorStop(.5, sh(1)); g.addColorStop(1, sh(.8));
-      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = Math.max(1, W / 500); ctx.stroke();
-      plate(b); ctx.fillStyle = "#0d0d0f"; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.9)"; ctx.stroke();
-      let fs = Math.round(H * .024); ctx.font = `italic ${fs}px MPlantin, "Times New Roman", serif`;
-      while (fs > 8 && ctx.measureText(real).width > (x1 - x0) - ch * 4){ fs--; ctx.font = `italic ${fs}px MPlantin, "Times New Roman", serif`; }
-      ctx.fillStyle = "#f4f1ea"; ctx.textAlign = "center"; ctx.fillText(real, (x0 + x1) / 2, top + (bh - b * .5) / 2 + H * .002);
+      namePlate(ctx, W, H, (t.xl + CW * .055) * sx, (t.xr - CW * .055) * sx, Math.max(t.barBot, CH * .1055) * sy, real, t.frame);
     }
     ctx.restore();
   }
@@ -2054,7 +2154,7 @@ bOpts(); showMode(); route();
     const type = (c.type_line || "") + " " + ((c.card_faces && c.card_faces[0].type_line) || "");
     S.token = c.layout === "token" || /^Token\b/.test(c.type_line || "");
     if (S.token){
-      S.cardFrame = null; S.nickOk = false; S.manaCount = 0; el("swRealName").value = c.name;
+      S.cardFrame = null; S.nickOk = false; S.nickGeo = nickGeo(c, type); S.manaCount = 0; el("swRealName").value = c.name;
       await useCard(face.png, c.name + " token", "token", true);
       status("Loaded the " + c.name + " token" + (c.set_name ? " (" + c.set_name + ")" : "") + ". Now pick the art. The name bar, type line and P/T stay on top of it.");
       return;
@@ -2062,11 +2162,11 @@ bOpts(); showMode(); route();
     S.keep = null;
     const odd = /Saga|Battle|Class|Case/.test(type) || c.border_color === "borderless" || c.full_art || (c.frame_effects || []).includes("showcase") || c.frame !== "2015";
     S.cardFrame = c.frame || null;
-    S.nickOk = (c.frame === "2015" || c.frame === "2003") && !/Planeswalker|Saga|Battle|Class|Case/.test(type) && c.border_color !== "borderless" && !c.full_art;
-    S.manaCount = ((c.mana_cost || (c.card_faces && c.card_faces[0].mana_cost) || "").match(/\{[^}]+\}/g) || []).length;
+    S.nickOk = (c.frame === "2015" || c.frame === "2003") && !/Planeswalker|Saga|Battle|Class|Case/.test(type) && c.border_color !== "borderless" && !c.full_art && c.layout !== "split" && c.layout !== "planar" && c.layout !== "emblem" && !(c.frame_effects || []).includes("showcase");
+    S.nickGeo = S.nickOk ? null : nickGeo(c, type);
+    S.manaCount = ((c.mana_cost || (c.card_faces && c.card_faces[0].mana_cost) || "").split(" // ")[0].match(/\{[^}]+\}/g) || []).length;
     el("swRealName").value = c.name;
     await useCard(face.png, c.name, "mtg", true);
-    if (!S.nickOk && el("swNick").checked) status("Loaded " + c.name + ". Nicknames only work on regular modern frames, so pick a different printing to use one.");
     if (odd){ S.frame = "custom"; el("swFrame").value = "custom"; el("swEdit").checked = true; drawPreview(); status("Loaded " + c.name + " (" + (c.set_name || c.set) + "). It has an unusual frame, so drag the corners to fit the art box."); }
   }
   // every printing of the card, newest first, as thumbnails to pick from
@@ -2139,7 +2239,7 @@ bOpts(); showMode(); route();
   el("swQ").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); findCard(); } });
   el("swCardFile").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    S.manaCount = null; S.cardFrame = null; S.nickOk = true; S.token = false; S.keep = null; el("swRealName").value = ""; el("swPrintsWrap").hidden = true;
+    S.manaCount = null; S.cardFrame = null; S.nickOk = true; S.nickGeo = null; S.token = false; S.keep = null; el("swRealName").value = ""; el("swPrintsWrap").hidden = true;
     S.com = null; el("swCom").hidden = true; el("swVerRow").hidden = true;
     await useCard(await readFile(f), f.name.replace(/\.[^.]+$/, ""), "mtg");
   });
