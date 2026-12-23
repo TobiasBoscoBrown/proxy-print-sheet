@@ -89,5 +89,12 @@
     "request": "Make it so I can download all PNG commissions altogether at once from the ready to print section",
     "status": "done",
     "summary": "The Ready to print bar on the Commissions tab now has a Download all as PNGs button that saves one ZIP holding every ready-to-print card in the list you're viewing (Spencer or Alex), each as a numbered, named PNG of its current finished version."
+  },
+  {
+    "id": "mxzpfvice233",
+    "at": "2026-12-23T05:55:00Z",
+    "request": "Update the new card that’s the little pink star. I figured it to be a hyper realistic red starfish.",
+    "status": "done",
+    "summary": "The little pink star that marks the new cards on the Commissions tab is now a realistic red starfish (bumpy skin, pale spots, soft shadow), a touch bigger than the old star; I read \"the new card that's the little pink star\" as that New badge."
   }
 ]
