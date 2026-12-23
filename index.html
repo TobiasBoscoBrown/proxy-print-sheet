@@ -794,6 +794,7 @@ header,.com-head h2,#comNote,#view-edit .ed-wrap>*{text-shadow:0 1px 3px rgba(0,
         <label class="swap-row" style="font-weight:600"><input type="checkbox" id="swNick"> Nickname (Secret Lair style)</label>
         <input id="swNickText" type="text" placeholder="Nickname, like DIO" autocomplete="off" aria-label="Nickname">
         <input id="swRealName" type="text" placeholder="Real card name" autocomplete="off" aria-label="Real card name">
+        <p class="swap-note" id="swNickNote" hidden style="color:#b3261e;font-weight:600"></p>
         <p class="swap-note">Puts the nickname in the title bar and the real card name in a small plate underneath, like Secret Lair and Universes Beyond cards.</p>
       </div>
 
@@ -1745,6 +1746,11 @@ bOpts(); showMode(); route();
       ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(S.card, 0, 0, W, H); ctx.restore();
     });
     if (el("swNick").checked && el("swNickText").value.trim() && S.nickOk !== false) drawNick(ctx, W, H);
+    if (overlay){ // say so right under the tick box when the nickname can't be drawn, instead of doing nothing
+      const nn = el("swNickNote"), on = el("swNick").checked;
+      const why = !on ? "" : S.nickOk === false ? "This card's frame can't take a nickname (planeswalkers, tokens, borderless, full-art and very old frames). Pick a different printing under the card to use one." : !el("swNickText").value.trim() ? "Type the nickname in the box below to see it on the card." : "";
+      nn.textContent = why; nn.hidden = !why;
+    }
     if (overlay && (!S.art || el("swEdit").checked)){
       ctx.save(); ctx.lineWidth = Math.max(2, W / 300); ctx.setLineDash([12, 8]);
       ctx.strokeStyle = S.art ? "rgba(255,255,255,.5)" : "rgba(46,150,200,.95)";
@@ -1789,7 +1795,8 @@ bOpts(); showMode(); route();
     if (S.manaCount === 0) manaL = xr;
     else if (S.manaCount){
       let r = xr - 2; while (r > xl && ink(r) <= .06) r--;           // right edge of the last symbol
-      const lo = Math.round(r - S.manaCount * W * .0595 - W * .003), hi = Math.round(r - S.manaCount * W * .045);
+      const old = S.cardFrame === "2003";                           // the older frame prints bigger symbols
+      const lo = Math.round(r - S.manaCount * W * (old ? .067 : .0595) - W * .003), hi = Math.round(r - S.manaCount * W * (old ? .0635 : .045));
       manaL = Math.min(Math.max(manaL, lo), hi);                    // symbols are ~5% of the card wide each
     }
     manaL = Math.max(manaL, Math.round(xl + W * .2));
@@ -1830,9 +1837,10 @@ bOpts(); showMode(); route();
       // it starts just past the bar's rounded left end and stops just before the first mana symbol.
       const c = document.createElement("canvas"); c.width = CW; c.height = CH; const x = c.getContext("2d", { willReadFrequently: true });
       x.drawImage(S.card, 0, 0);
-      const n = S.manaCount, m15 = S.cardFrame == null || S.cardFrame === "2015";
-      const ry0 = Math.round(CH * .0495), ry1 = Math.round(CH * .1045), rh = ry1 - ry0;
-      const rx0 = Math.round(CW * .072);
+      // The older (2003) frame has a shorter bar that sits a little lower, and its name starts further right.
+      const n = S.manaCount, m15 = S.cardFrame == null || S.cardFrame === "2015", old = S.cardFrame === "2003";
+      const ry0 = Math.round(CH * (old ? .0585 : .0495)), ry1 = Math.round(CH * (old ? .1015 : .1045)), rh = ry1 - ry0;
+      const rx0 = Math.round(CW * (old ? .078 : .072));
       let rx1;
       if (m15 && n != null) rx1 = n === 0 ? Math.round(CW * .90) : Math.round(CW * (.902 - (n - 1) * .0524 - .0285)) - 3;
       else rx1 = Math.round(t.manaL - CW * .008);
@@ -1841,7 +1849,7 @@ bOpts(); showMode(); route();
       const med = a => { const b = a.slice().sort((p, q) => p - q); return b[b.length >> 1]; };
       // bar colour per row, read from the strip between the rounded end and the first letter (always bare bar)
       const lMin0 = Math.max(0, Math.round(CW * .075) - rx0), sampleCols = [];
-      for (let i = 0; i < Math.round(CW * .012) && i < rw; i++) sampleCols.push(i);
+      for (let i = 0; i < Math.round(CW * (old ? .008 : .012)) && i < rw; i++) sampleCols.push(i);
       const prof = []; for (let j = 0; j < rh; j++){ const r = [], g = [], b = []; for (const i of sampleCols){ const k = P(i, j); r.push(d[k]); g.push(d[k + 1]); b.push(d[k + 2]); } prof.push([med(r), med(g), med(b)]); }
       const dif = (k, v) => Math.abs(src[k] - v[0]) + Math.abs(src[k + 1] - v[1]) + Math.abs(src[k + 2] - v[2]);
       const colBad = new Float32Array(rw);
@@ -1885,7 +1893,7 @@ bOpts(); showMode(); route();
       // the bar's typical colour in each row, from every pixel of the stretch that isn't a letter
       let T = []; for (let j = 0; j < rh; j++){ const r = [], g = [], b = []; for (let i = ps; i <= pe; i++){ const k = P(i, j); if (dif(k, prof[j]) <= 150){ r.push(src[k]); g.push(src[k + 1]); b.push(src[k + 2]); } } T.push(r.length > 6 ? [med(r), med(g), med(b)] : Ls[j]); }
       T = vsm(T);
-      const edgeRows = []; for (let j = 0; j < rh; j++){ const y = (ry0 + j) / CH; if ((y > .051 && y < .0575) || (y > .0985 && y < .1035)) edgeRows.push(j); }
+      const edgeRows = []; for (let j = 0; j < rh; j++){ const y = (ry0 + j) / CH; if (old ? ((y > .0585 && y < .062) || (y > .0985 && y < .1015)) : ((y > .051 && y < .0575) || (y > .0985 && y < .1035))) edgeRows.push(j); }
       const off = [], offN = [];
       for (let i = 0; i < rw; i++){ const s = [0, 0, 0]; let c2 = 0;
         for (const q of edgeRows){ const k = P(i, q); if (dif(k, T[q]) <= 150){ s[0] += src[k] - T[q][0]; s[1] += src[k + 1] - T[q][1]; s[2] += src[k + 2] - T[q][2]; c2++; } }
@@ -1909,7 +1917,7 @@ bOpts(); showMode(); route();
         }
       }
       const pc = document.createElement("canvas"); pc.width = rw; pc.height = rh; pc.getContext("2d").putImageData(img, 0, 0);
-      t.patch = { canvas: pc, x: rx0, y: ry0, textX: Math.max(rx0 + ts, CW * .084), cy: CH * .0745, right: rx1, dbg: { ts, te, rx0, rx1 } };
+      t.patch = { canvas: pc, x: rx0, y: ry0, textX: old ? CW * .089 : Math.max(rx0 + ts, CW * .084), cy: CH * (old ? .0795 : .0745), right: rx1, dbg: { ts, te, rx0, rx1 } };
     }
     ctx.drawImage(t.patch.canvas, t.patch.x * sx, t.patch.y * sy, t.patch.canvas.width * sx, t.patch.canvas.height * sy);
     // 2. the nickname, left-aligned where the old name started
@@ -2054,7 +2062,7 @@ bOpts(); showMode(); route();
     S.keep = null;
     const odd = /Saga|Battle|Class|Case/.test(type) || c.border_color === "borderless" || c.full_art || (c.frame_effects || []).includes("showcase") || c.frame !== "2015";
     S.cardFrame = c.frame || null;
-    S.nickOk = c.frame === "2015" && !/Planeswalker|Saga|Battle|Class|Case/.test(type) && c.border_color !== "borderless" && !c.full_art;
+    S.nickOk = (c.frame === "2015" || c.frame === "2003") && !/Planeswalker|Saga|Battle|Class|Case/.test(type) && c.border_color !== "borderless" && !c.full_art;
     S.manaCount = ((c.mana_cost || (c.card_faces && c.card_faces[0].mana_cost) || "").match(/\{[^}]+\}/g) || []).length;
     el("swRealName").value = c.name;
     await useCard(face.png, c.name, "mtg", true);

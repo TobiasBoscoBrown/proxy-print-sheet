@@ -68,5 +68,12 @@
     "request": "Make the smaller banners on the art, commission pages and things like that the small banner don’t have it be moving and make it realistic water, not the same as the regular background",
     "status": "done",
     "summary": "The small Preview panels (on Print sheet, Card assets and Art swap; Commissions has none) no longer move and now show their own still, realistic pool water, sunlit turquoise at the top fading to deep blue with a fine light web and soft light shafts, different from the moving page background."
+  },
+  {
+    "id": "mxzn0uob574c",
+    "at": "2026-12-23T04:52:28Z",
+    "request": "The secret layer nickname tab is not changing the card, even when marked",
+    "status": "done",
+    "summary": "The Nickname (Secret Lair style) tick box in Art swap now works on cards in the older 2003-2014 frame (it used to silently do nothing on those, like Dominus of Fealty, Mind Unbound and Ricochet Trap), and when a card really can't take a nickname (planeswalkers, tokens, borderless, full-art) or the nickname box is empty, a red note under the tick box says why."
   }
 ]
